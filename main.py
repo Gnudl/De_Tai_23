@@ -7,7 +7,7 @@ from pathlib import Path
 import tkinter as tk
 from tkinter import messagebox
 
-from services.file_manager import FileManager, JSONCorruptedError
+from services.file_manager import FileManager, JSONCorruptedError, get_base_dir
 from services.auth_service import AuthService
 from services.recruitment_mgr import RecruitmentManager
 from services.job_crawler import JobCrawler
@@ -24,7 +24,7 @@ def show_fatal_error(message):
 
 def main(base_dir=None):
     if base_dir is None:
-        base_dir = Path(__file__).resolve().parent
+        base_dir = get_base_dir()
     auth_service = None
     try:
         file_manager = FileManager(base_dir)

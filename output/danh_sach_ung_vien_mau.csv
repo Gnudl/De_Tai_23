@@ -1,0 +1,8 @@
+﻿ID,Họ tên,Email,Số điện thoại,Vị trí,Kinh nghiệm,Trạng thái,Điểm,Nguồn ứng viên
+C001,Nguyễn Văn An,an.nguyen@gmail.com,0981234567,DEV_PY,3.5,Đạt/Offer,92.0,Website công ty
+C002,Trần NGUYỄN Bảo,bao.tran@outlook.com,0912345678,DEV_PY,2.0,Phỏng vấn vòng 2,85.0,Mạng xã hội
+C003,Lê Thị Cẩm,cam.le@yahoo.com,0356789123,DEV_FE,1.5,Phỏng vấn vòng 1,78.0,Giới thiệu
+C004,Phạm Quốc Dũng,dung.pham@company.vn,0778899001,DEVOPS,4.0,Duyệt CV,65.0,Website công ty
+C005,Hoàng Minh Em,em.hoang@gmail.com,0888999111,QA_QC,1.0,Nộp hồ sơ,0.0,Ngày hội việc làm
+C006,Vũ Đình Phúc,phuc.vu@fpt.edu.vn,0933221100,DATA_AI,5.0,Đạt/Offer,96.0,Giới thiệu
+C007,Đỗ Thị Quỳnh,quynh.do@tech.vn,0567123456,DEV_FE,0.5,Loại,40.0,Mạng xã hội

@@ -2,7 +2,7 @@ import math
 
 
 class JobPosition:
-    """Lớp JobPosition đại diện cho một vị trí/chức danh tuyển dụng trong công ty."""
+    """Lop JobPosition dai dien cho mot vi tri/chuc danh tuyen dung trong cong ty."""
 
     STATUS_DANG_TUYEN = "Đang tuyển"
     STATUS_TAM_DUNG = "Tạm dừng"
@@ -18,8 +18,8 @@ class JobPosition:
         min_salary,
         max_salary,
         quota,
-        status = STATUS_DANG_TUYEN,
-        requirements = "",
+        status=STATUS_DANG_TUYEN,
+        requirements="",
     ):
         self._position_id = ""
         self._title = ""
@@ -32,8 +32,8 @@ class JobPosition:
         self.position_id = position_id
         self.title = title
         self.department = department
-        # Đặt mức lương qua phương thức thiết lập kiểm tra cặp giá trị
-        self.set_salary_range(min_salary, max_salary)
+        # Dat muc luong qua phuong thuc kiem tra cap gia tri
+        self.dat_luong(min_salary, max_salary)
         self.quota = quota
         self.status = status
         self.requirements = requirements
@@ -108,8 +108,8 @@ class JobPosition:
             raise ValueError(f"Mức lương tối đa ({val}) không được nhỏ hơn lương tối thiểu ({self._min_salary}).")
         self._max_salary = val
 
-    def set_salary_range(self, min_salary, max_salary):
-        """Thiết lập đồng thời cả hai mức lương để kiểm tra ràng buộc min <= max."""
+    def dat_luong(self, min_salary, max_salary):
+        """Thiet lap dong thoi ca hai muc luong de kiem tra min <= max."""
         try:
             min_val = float(min_salary)
             max_val = float(max_salary)
@@ -152,7 +152,7 @@ class JobPosition:
         self._status = val
 
     def to_dict(self):
-        """Tuần tự hóa đối tượng JobPosition thành dictionary."""
+        """Chuyen doi doi tuong JobPosition thanh dictionary."""
         return {
             "position_id": self._position_id,
             "title": self._title,
@@ -166,7 +166,7 @@ class JobPosition:
 
     @classmethod
     def from_dict(cls, data):
-        """Khởi tạo đối tượng JobPosition từ dictionary."""
+        """Khoi tao doi tuong JobPosition tu dictionary."""
         return cls(
             position_id=data.get("position_id", ""),
             title=data.get("title", ""),

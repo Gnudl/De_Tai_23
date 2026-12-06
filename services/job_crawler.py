@@ -1,4 +1,4 @@
-"""Lấy tin tuyển dụng công khai qua API, dùng thư viện chuẩn Python."""
+"""Lay tin tuyen dung cong khai qua API, dung thu vien chuan Python."""
 
 import json
 from datetime import datetime
@@ -17,7 +17,7 @@ class JobCrawler:
         self.file_manager = file_manager or FileManager()
         self.crawled_file = crawled_file or self.DEFAULT_CRAWLED_FILE
 
-    def normalize_job_data(self, payload):
+    def chuan_hoa_tin(self, payload):
         rows = payload.get("jobs", []) if isinstance(payload, dict) else payload
         if not isinstance(rows, list):
             raise ValueError("API không trả về danh sách tin tuyển dụng.")
@@ -37,22 +37,22 @@ class JobCrawler:
             })
         return result
 
-    def fetch_jobs(self, keyword="python", source_url=None):
+    def lay_tin_it(self, keyword="python", source_url=None):
         url = source_url or f"{self.API_URL}?{urlencode({'search': keyword, 'limit': 10})}"
         try:
             with urlopen(Request(url, headers={"User-Agent": "StudentRecruitmentProject/1.0"}), timeout=8) as response:
                 payload = json.load(response)
-            jobs = self.normalize_job_data(payload)[:10]
-            self.save_crawled_jobs(jobs)
+            jobs = self.chuan_hoa_tin(payload)[:10]
+            self.luu_tin(jobs)
             return True, jobs, f"Đã lưu {len(jobs)} tin từ API."
         except (HTTPError, URLError, TimeoutError, OSError, ValueError) as exc:
             return False, [], f"Không lấy được dữ liệu API: {exc}"
 
-    def save_crawled_jobs(self, jobs, filepath=None):
-        self.file_manager.write_json(filepath or self.crawled_file, jobs, backup=True)
+    def luu_tin(self, jobs, filepath=None):
+        self.file_manager.ghi_json(filepath or self.crawled_file, jobs, backup=True)
 
-    def load_saved_crawled_jobs(self, filepath=None):
-        rows = self.file_manager.read_json(filepath or self.crawled_file, default=[])
+    def doc_tin(self, filepath=None):
+        rows = self.file_manager.doc_json(filepath or self.crawled_file, default=[])
         if not isinstance(rows, list):
             raise ValueError("Dữ liệu API đã lưu không hợp lệ.")
         return rows

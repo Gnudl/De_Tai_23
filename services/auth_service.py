@@ -1,29 +1,27 @@
 import hashlib
-import os
 import hmac
 import secrets
-
 
 from models.user import User
 from services.file_manager import FileManager
 
 
 class AuthService:
-    """Dịch vụ xác thực và phân quyền người dùng"""
+    """Dich vu xac thuc va phan quyen nguoi dung."""
 
     DEFAULT_USERS_FILE = "data/users.json"
 
-    def __init__(self, file_manager = None, users_file = None):
+    def __init__(self, file_manager=None, users_file=None):
         self.file_manager = file_manager or FileManager()
         self.users_file = users_file or self.DEFAULT_USERS_FILE
         self._current_user = None
 
-        # Tự động nạp hoặc khởi tạo tài khoản ban đầu
-        self._ensure_default_users()
+        # Tu dong nap hoac khoi tao tai khoan ban dau
+        self._tao_tk_mac_dinh()
 
     @staticmethod
-    def hash_password(password):
-        """PBKDF2 với salt riêng cho từng tài khoản."""
+    def bam_mat_khau(password):
+        """Bam mat khau PBKDF2 voi salt rieng cho tung tai khoan."""
         if not password:
             return ""
         salt = secrets.token_hex(16)
@@ -31,8 +29,8 @@ class AuthService:
         return f"pbkdf2_sha256$200000${salt}${digest.hex()}"
 
     @staticmethod
-    def verify_password(password, hashed):
-        """Kiểm tra mật khẩu với giá trị băm đã lưu."""
+    def kt_mat_khau(password, hashed):
+        """Kiem tra mat khau voi gia tri bam da luu."""
         if not password or not hashed:
             return False
         if hashed.startswith("pbkdf2_sha256$"):
@@ -42,12 +40,12 @@ class AuthService:
                 return hmac.compare_digest(actual, bytes.fromhex(digest))
             except (ValueError, TypeError):
                 return False
-        # Tương thích tài khoản mẫu đã lưu từ phiên bản cũ.
+        # Tuong thich tai khoan mau da luu tu phien ban cu
         return hmac.compare_digest(hashlib.sha256(password.encode("utf-8")).hexdigest(), hashed)
 
-    def _load_users(self):
-        """Đọc danh sách người dùng từ users.json."""
-        raw_data = self.file_manager.read_json(self.users_file, default=[])
+    def _doc_tai_khoan(self):
+        """Doc danh sach nguoi dung tu users.json."""
+        raw_data = self.file_manager.doc_json(self.users_file, default=[])
         users = []
         if not isinstance(raw_data, list):
             raise ValueError("users.json phải chứa một danh sách tài khoản.")
@@ -58,23 +56,23 @@ class AuthService:
                 raise ValueError(f"Tài khoản số {len(users) + 1} bị lỗi: {exc}") from exc
         return users
 
-    def _save_users(self, users):
-        """Ghi danh sách người dùng vào users.json một cách an toàn."""
+    def _luu_tai_khoan(self, users):
+        """Ghi danh sach nguoi dung vao users.json mot cach an toan."""
         data = [u.to_dict() for u in users]
-        self.file_manager.write_json(self.users_file, data, backup=True)
+        self.file_manager.ghi_json(self.users_file, data, backup=True)
 
-    def _ensure_default_users(self):
-        """Khởi tạo tài khoản mẫu nếu users.json chưa có người dùng."""
-        users = self._load_users()
+    def _tao_tk_mac_dinh(self):
+        """Khoi tao tai khoan mau neu users.json chua co nguoi dung."""
+        users = self._doc_tai_khoan()
         if not users:
-            # Tạo tài khoản mẫu với mật khẩu đã băm
+            # Tao tai khoan mau voi mat khau da bam
             default_admin = User(
                 person_id="U01",
                 full_name="Quản trị viên Hệ thống",
                 email="admin@recruitment.vn",
                 phone="0901234567",
                 username="admin",
-                password_hash=self.hash_password("admin123"),
+                password_hash=self.bam_mat_khau("admin123"),
                 role=User.ROLE_ADMIN,
             )
             default_staff = User(
@@ -83,79 +81,79 @@ class AuthService:
                 email="staff@recruitment.vn",
                 phone="0987654321",
                 username="staff",
-                password_hash=self.hash_password("staff123"),
+                password_hash=self.bam_mat_khau("staff123"),
                 role=User.ROLE_STAFF,
             )
-            self._save_users([default_admin, default_staff])
+            self._luu_tai_khoan([default_admin, default_staff])
 
-    def login(self, username, password):
-        """Đăng nhập người dùng bằng username và password plaintext."""
+    def dang_nhap(self, username, password):
+        """Dang nhap nguoi dung bang username va password."""
         if not username or not password:
             return None
 
         clean_username = username.strip()
-        users = self._load_users()
+        users = self._doc_tai_khoan()
 
         for user in users:
             if user.username.lower() == clean_username.lower():
-                if self.verify_password(password, user.password_hash):
+                if self.kt_mat_khau(password, user.password_hash):
                     self._current_user = user
                     if not user.password_hash.startswith("pbkdf2_sha256$"):
-                        user.password_hash = self.hash_password(password)
-                        self._save_users(users)
+                        user.password_hash = self.bam_mat_khau(password)
+                        self._luu_tai_khoan(users)
                     return user
         return None
 
-    def logout(self):
-        """Đăng xuất người dùng hiện tại."""
+    def dang_xuat(self):
+        """Dang xuat nguoi dung hien tai."""
         self._current_user = None
 
-    def get_current_user(self):
-        """Lấy thông tin người dùng đang đăng nhập."""
+    def lay_nguoi_dung(self):
+        """Lay thong tin nguoi dung dang dang nhap."""
         return self._current_user
 
-    def is_logged_in(self):
-        """Kiểm tra có người dùng nào đang đăng nhập không."""
+    def da_dang_nhap(self):
+        """Kiem tra co nguoi dung nao dang dang nhap khong."""
         return self._current_user is not None
 
-    def has_role(self, role):
-        """Kiểm tra người dùng hiện tại có vai trò tương ứng không."""
+    def co_vai_tro(self, role):
+        """Kiem tra nguoi dung hien tai co vai tro tuong ung khong."""
         if not self._current_user:
             return False
         return self._current_user.role == role
 
-    def is_admin(self):
-        """Kiểm tra người dùng hiện tại có quyền Admin không."""
-        return self.has_role(User.ROLE_ADMIN)
+    def la_admin(self):
+        """Kiem tra nguoi dung hien tai co quyen Admin khong."""
+        return self.co_vai_tro(User.ROLE_ADMIN)
 
-    def is_staff(self):
-        """Kiểm tra người dùng hiện tại có quyền Staff không."""
-        return self.has_role(User.ROLE_STAFF)
+    def la_nhan_vien(self):
+        """Kiem tra nguoi dung hien tai co quyen Staff khong."""
+        return self.co_vai_tro(User.ROLE_STAFF)
 
-    def create_user(self, person_id, full_name, email, phone,
-                    username, password, role = User.ROLE_STAFF):
-        if not self.is_admin():
+    def tao_tai_khoan(self, person_id, full_name, email, phone,
+                      username, password, role=User.ROLE_STAFF):
+        if not self.la_admin():
             raise PermissionError("Chỉ Quản trị viên được tạo tài khoản.")
         if len(password) < 8:
             raise ValueError("Mật khẩu phải có ít nhất 8 ký tự.")
-        users = self._load_users()
+        users = self._doc_tai_khoan()
         if any(u.username.casefold() == username.strip().casefold() or u.person_id.casefold() == person_id.strip().casefold() for u in users):
             raise ValueError("Tên đăng nhập hoặc mã tài khoản đã tồn tại.")
-        user = User(person_id, full_name, email, phone, username, self.hash_password(password), role)
-        self._save_users(users + [user])
+        user = User(person_id, full_name, email, phone, username, self.bam_mat_khau(password), role)
+        self._luu_tai_khoan(users + [user])
         return user
 
-    def change_password(self, old_password, new_password):
+    def doi_mat_khau(self, old_password, new_password):
         if self._current_user is None:
             raise PermissionError("Vui lòng đăng nhập.")
-        if not self.verify_password(old_password, self._current_user.password_hash):
+        if not self.kt_mat_khau(old_password, self._current_user.password_hash):
             raise ValueError("Mật khẩu cũ không đúng.")
         if len(new_password) < 8:
             raise ValueError("Mật khẩu mới phải có ít nhất 8 ký tự.")
-        users = self._load_users()
+        users = self._doc_tai_khoan()
         for user in users:
             if user.username == self._current_user.username:
-                user.password_hash = self.hash_password(new_password)
+                user.password_hash = self.bam_mat_khau(new_password)
                 self._current_user = user
                 break
-        self._save_users(users)
+        self._luu_tai_khoan(users)

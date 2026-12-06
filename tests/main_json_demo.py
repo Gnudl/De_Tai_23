@@ -1,15 +1,15 @@
 from pathlib import Path
 import sys
 
-# File chạy thử được đặt trong thư mục tests.
+# File chay thu duoc dat trong thu muc tests
 project_dir = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(project_dir))
 
 from services.file_manager import FileManager
 
 
-def main():
-    # Lưu dữ liệu thử riêng để giữ nguyên dữ liệu chính.
+def chay_demo():
+    # Luu du lieu thu rieng de giu nguyen du lieu chinh
     demo_dir = project_dir / "tests" / "demo_json"
     file_manager = FileManager(demo_dir)
     filename = "candidates_sample.json"
@@ -32,12 +32,12 @@ def main():
     ]
 
     print("1. Ghi danh sách mẫu ra file JSON")
-    file_manager.write_json(filename, data)
+    file_manager.ghi_json(filename, data)
     print("Đã ghi:", filename)
     print("Số bản ghi:", len(data))
 
     print("\n2. Đọc lại dữ liệu")
-    result = file_manager.read_json(filename)
+    result = file_manager.doc_json(filename)
     for candidate in result:
         print(candidate["person_id"], candidate["full_name"],
               candidate["phone"], sep=" | ")
@@ -57,4 +57,4 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    chay_demo()

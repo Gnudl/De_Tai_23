@@ -2,6 +2,7 @@ import tempfile
 import time
 import tkinter as tk
 import unittest
+from datetime import datetime, timedelta
 from unittest.mock import patch
 
 from models.candidate import Candidate
@@ -10,7 +11,6 @@ from services.auth_service import AuthService
 from services.file_manager import FileManager
 from services.job_crawler import JobCrawler
 from services.recruitment_mgr import RecruitmentManager
-from giaodienTkinter.candidate_view import CandidateView
 from giaodienTkinter.custom_widgets import CandidateCard
 from giaodienTkinter.funnel_canvas import FunnelCanvas
 from giaodienTkinter.login_window import LoginWindow
@@ -25,25 +25,25 @@ class UITests(unittest.TestCase):
         self.manager = RecruitmentManager(self.fm, auth_service=self.auth)
         self.crawler = JobCrawler(self.fm)
 
-        self.admin = self.auth.login("admin", "admin123")
+        self.admin = self.auth.dang_nhap("admin", "admin123")
         self.job = JobPosition("DEV_PY", "Python Developer", "IT", 20000000, 35000000, 2,
                                requirements="Python, SQL")
-        self.manager.create_job(self.job)
+        self.manager.them_vi_tri(self.job)
         self.candidate = Candidate("C01", "Nguyễn Văn An", "an@example.com", "0912345678",
                                    "DEV_PY", 2, Candidate.STATUS_DAT_OFFER, 90,
                                    source="Giới thiệu", cccd="001098012345")
-        self.manager.create_candidate(self.candidate)
+        self.manager.them_uv(self.candidate)
 
     def tearDown(self):
         self.tmp.cleanup()
 
-    def test_01_login_window_init(self):
+    def test_01_khoi_tao_cua_so_dang_nhap(self):
         win = LoginWindow(self.auth, lambda u: None)
         win.withdraw()
         self.assertIn("Đăng Nhập", win.title())
         win.destroy()
 
-    def test_02_main_window_admin_and_staff(self):
+    def test_02_cua_so_chinh_admin_va_staff(self):
         admin_win = MainWindow(self.auth, self.manager, self.crawler, self.admin, lambda: None)
         admin_win.withdraw()
         self.assertIn("Role: Admin", admin_win.lbl_statusbar.cget("text"))
@@ -51,7 +51,7 @@ class UITests(unittest.TestCase):
         self.assertNotEqual(str(admin_win.btn_interview_delete["state"]), "disabled")
         admin_win.destroy()
 
-        staff = self.auth.login("staff", "staff123")
+        staff = self.auth.dang_nhap("staff", "staff123")
         staff_win = MainWindow(self.auth, self.manager, self.crawler, staff, lambda: None)
         staff_win.withdraw()
         self.assertIn("Role: Staff", staff_win.lbl_statusbar.cget("text"))
@@ -61,57 +61,57 @@ class UITests(unittest.TestCase):
         self.assertEqual(str(staff_win.btn_interview_delete["state"]), "disabled")
         staff_win.destroy()
 
-    def test_03_candidate_view_loads_and_syncs_tabs(self):
+    def test_03_nap_ung_vien_va_dong_bo_tab(self):
         win = MainWindow(self.auth, self.manager, self.crawler, self.admin, lambda: None)
         win.withdraw()
         self.assertEqual(len(win.notebook.tabs()), 5)
         self.assertIn("C01", win.tab_candidates.tree.get_children())
         self.assertEqual(win.tab_candidates.lbl_count.cget("text"), "Hiển thị 1 / 1 ứng viên")
 
-        # Thêm ứng viên mới và kiểm tra tab Lịch phỏng vấn + tab Thống kê tự đồng bộ
+        # Them ung vien moi va kiem tra tab Lich phong van + tab Thong ke tu dong bo
         c2 = Candidate("C02", "Trần Bình", "binh@example.com", "0987654321", "DEV_PY", source="Mạng xã hội")
-        self.manager.create_candidate(c2)
-        win.tab_candidates.refresh_all()
+        self.manager.them_uv(c2)
+        win.tab_candidates.lam_moi()
 
         interview_options = list(win.cbo_interview_candidate["values"])
         self.assertTrue(any("C02 - Trần Bình" in opt for opt in interview_options))
         self.assertEqual(len(win.source_tree.get_children()), 2)
         self.assertIn("Tổng hồ sơ: 2", win.lbl_stats_summary.cget("text"))
 
-        # Kiểm tra Live search và dòng đếm số lượng
+        # Kiem tra tim kiem tuc thi va dong dem so luong
         win.tab_candidates.ent_search.insert(0, "bình")
-        win.tab_candidates._on_live_search()
+        win.tab_candidates._khi_go_tim()
         self.assertEqual(list(win.tab_candidates.tree.get_children()), ["C02"])
         self.assertEqual(win.tab_candidates.lbl_count.cget("text"), "Hiển thị 1 / 2 ứng viên")
         win.destroy()
 
-    def test_04_candidate_card_update_and_clear(self):
+    def test_04_the_uv_cap_nhat_va_xoa_trang(self):
         root = tk.Tk()
         root.withdraw()
         card = CandidateCard(root)
         card.pack()
 
-        card.update_candidate(self.candidate)
+        card.cap_nhat_uv(self.candidate)
         self.assertEqual(card.lbl_name.cget("text"), "Nguyễn Văn An")
         self.assertEqual(card.lbl_cccd.cget("text"), "001098012345")
         self.assertEqual(card.lbl_status.cget("text"), Candidate.STATUS_DAT_OFFER)
 
-        card.clear()
+        card.xoa_trang()
         self.assertEqual(card.lbl_name.cget("text"), "Chưa chọn ứng viên")
         root.destroy()
 
-    def test_05_funnel_canvas_stages_and_draw(self):
+    def test_05_bieu_do_pheu_va_ve_canvas(self):
         self.assertEqual(FunnelCanvas.SEQUENTIAL_STAGES[-1], "Đạt/Offer")
         root = tk.Tk()
         root.withdraw()
         canvas = FunnelCanvas(root, width=400, height=220)
         canvas.pack()
 
-        # Dữ liệu rỗng không gây lỗi
-        canvas.set_statistics({"total": 0, "stages": [], "hired_cont": 0, "rejected_cont": 0, "hire_rate": 0.0})
+        # Du lieu rong khong gay loi
+        canvas.dat_so_lieu({"total": 0, "stages": [], "hired_cont": 0, "rejected_cont": 0, "hire_rate": 0.0})
         self.assertGreater(len(canvas.find_all()), 0)
 
-        # Dữ liệu thật
+        # Du lieu that
         stats = {
             "total": 1,
             "stages": [
@@ -125,36 +125,34 @@ class UITests(unittest.TestCase):
             "rejected_cont": 0,
             "hire_rate": 100.0,
         }
-        canvas.set_statistics(stats)
+        canvas.dat_so_lieu(stats)
         self.assertGreater(len(canvas.find_all()), 5)
         root.destroy()
 
-    def test_06_crawler_non_blocking(self):
+    def test_06_crawl_khong_treo_gd(self):
         win = MainWindow(self.auth, self.manager, self.crawler, self.admin, lambda: None)
         win.withdraw()
 
-        def slow_fetch(*args, **kwargs):
+        def gia_lap_tai_cham(*args, **kwargs):
             time.sleep(0.4)
             return True, [{"job_id": "1", "title": "Python Dev"}], "OK"
 
-        with patch.object(self.crawler, "fetch_jobs", side_effect=slow_fetch):
+        with patch.object(self.crawler, "lay_tin_it", side_effect=gia_lap_tai_cham):
             start = time.perf_counter()
-            win.do_crawl_jobs()
+            win.bat_dau_crawl()
             elapsed = time.perf_counter() - start
             self.assertLess(elapsed, 0.1)
             self.assertEqual(str(win.btn_crawl["state"]), "disabled")
 
         win.destroy()
 
-    def test_07_interview_date_constraint(self):
-        from datetime import datetime, timedelta
-
+    def test_07_rang_buoc_ngay_pv(self):
         win = MainWindow(self.auth, self.manager, self.crawler, self.admin, lambda: None)
         win.withdraw()
         today = datetime.today().date()
         self.assertEqual(win.ent_interview_date["mindate"], today)
 
-        # Thử tạo lịch mới với ngày quá khứ -> bị chặn và không lưu
+        # Thu tao lich moi voi ngay qua khu -> bi chan va khong luu
         yesterday = today - timedelta(days=1)
         win.ent_interview_id.insert(0, "I_PAST")
         win.cbo_interview_candidate.set("C01 - Nguyễn Văn An")
@@ -163,39 +161,39 @@ class UITests(unittest.TestCase):
         win.ent_interview_date.set_date(yesterday)
 
         with patch("giaodienTkinter.main_window.messagebox.showerror") as mock_err:
-            win.save_interview()
+            win.luu_lich_pv()
             mock_err.assert_called_once()
             self.assertIn("hôm nay", mock_err.call_args[0][1])
-        self.assertEqual(len(self.manager.get_interviews()), 0)
+        self.assertEqual(len(self.manager.lay_lich_pv()), 0)
 
-        # Tạo lịch mới với ngày hôm nay -> lưu thành công
+        # Tao lich moi voi ngay hom nay -> luu thanh cong
         win.ent_interview_date.set_date(today)
         with patch("giaodienTkinter.main_window.messagebox.showinfo"):
-            win.save_interview()
-        self.assertEqual(len(self.manager.get_interviews()), 1)
+            win.luu_lich_pv()
+        self.assertEqual(len(self.manager.lay_lich_pv()), 1)
         win.destroy()
 
-    def test_08_funnel_stage_click_popup(self):
-        # Kiểm tra màu gradient xanh nhạt sang đậm
+    def test_08_click_o_pheu_hien_popup(self):
+        # Kiem tra mau gradient xanh nhat sang dam
         self.assertEqual(FunnelCanvas.STAGE_COLORS[0], "#DBEAFE")
         self.assertEqual(FunnelCanvas.STAGE_COLORS[-1], "#1E3A8A")
 
         c_loai = Candidate("C02", "Lê Loại", "loai@example.com", "0987654321",
                            "DEV_PY", 1, Candidate.STATUS_LOAI, 35, source="Khác")
-        self.manager.create_candidate(c_loai)
+        self.manager.them_uv(c_loai)
 
         win = MainWindow(self.auth, self.manager, self.crawler, self.admin, lambda: None)
         win.withdraw()
 
-        popup_all = win.show_funnel_stage_detail("Nộp hồ sơ")
+        popup_all = win.hien_chi_tiet_pheu("Nộp hồ sơ")
         self.assertEqual(len(popup_all.detail_tree.get_children()), 2)
         popup_all.destroy()
 
-        popup_offer = win.show_funnel_stage_detail("Đạt/Offer")
+        popup_offer = win.hien_chi_tiet_pheu("Đạt/Offer")
         self.assertEqual(len(popup_offer.detail_tree.get_children()), 1)
         popup_offer.destroy()
 
-        popup_loai = win.show_funnel_stage_detail("Loại")
+        popup_loai = win.hien_chi_tiet_pheu("Loại")
         self.assertEqual(len(popup_loai.detail_tree.get_children()), 1)
         popup_loai.destroy()
         win.destroy()

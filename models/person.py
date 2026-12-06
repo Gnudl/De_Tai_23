@@ -1,15 +1,15 @@
 from abc import ABC, abstractmethod
 import re
 
-# Regex chuẩn cho Email
+# Regex chuan cho Email
 EMAIL_REGEX = re.compile(r'^[a-zA-Z0-9_.+-]+@[a-zA-Z0-9-]+(?:\.[a-zA-Z0-9-]+)+$')
 
-# Regex cho số điện thoại di động Việt Nam: 10 chữ số, bắt đầu bằng 03, 05, 07, 08, 09
+# Regex cho so dien thoai di dong Viet Nam: 10 chu so, bat dau bang 03, 05, 07, 08, 09
 PHONE_REGEX = re.compile(r'^(03|05|07|08|09)\d{8}$')
 
 
 class Person(ABC):
-    """Lớp trừu tượng đại diện cho một con người trong hệ thống."""
+    """Lop truu tuong dai dien cho mot con nguoi trong he thong."""
 
     def __init__(self, person_id, full_name, email, phone):
         self._person_id = ""
@@ -17,7 +17,7 @@ class Person(ABC):
         self._email = ""
         self._phone = ""
 
-        # Thiết lập thông qua setter để thực hiện validation tự động
+        # Thiet lap thong qua setter de thuc hien kiem tra tu dong
         self.person_id = person_id
         self.full_name = full_name
         self.email = email
@@ -69,10 +69,10 @@ class Person(ABC):
 
     @abstractmethod
     def to_dict(self):
-        """Chuyển đổi đối tượng thành dictionary để tuần tự hóa JSON."""
+        """Chuyen doi doi tuong thanh dictionary de luu JSON."""
         pass
 
     @abstractmethod
-    def get_role_display(self):
-        """Trả về chuỗi hiển thị vai trò trong hệ thống."""
+    def hien_vai_tro(self):
+        """Tra ve chuoi hien thi vai tro trong he thong."""
         pass

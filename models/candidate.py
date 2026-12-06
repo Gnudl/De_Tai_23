@@ -4,10 +4,10 @@ import re
 
 from models.person import Person
 
-# Regex 12 chữ số cho số Căn cước công dân Việt Nam
+# Regex 12 chu so cho so Can cuoc cong dan Viet Nam
 CCCD_REGEX = re.compile(r"^\d{12}$")
 
-# 63 mã tỉnh/thành phố hợp lệ theo chuẩn CCCD Việt Nam (001 - 096)
+# 63 ma tinh/thanh pho hop le theo chuan CCCD Viet Nam (001 - 096)
 VALID_PROVINCE_CODES = {
     "001", "002", "004", "006", "008", "010", "011", "012", "014", "015",
     "017", "019", "020", "022", "024", "025", "026", "027", "030", "031",
@@ -20,9 +20,9 @@ VALID_PROVINCE_CODES = {
 
 
 class Candidate(Person):
-    """Lớp Candidate đại diện cho hồ sơ ứng viên tuyển dụng."""
+    """Lop Candidate dai dien cho ho so ung vien tuyen dung."""
 
-    # Danh mục các vòng/trạng thái tuyển dụng chuẩn
+    # Danh muc cac vong/trang thai tuyen dung chuan
     STATUS_NOP_HO_SO = "Nộp hồ sơ"
     STATUS_DUYET_CV = "Duyệt CV"
     STATUS_PV_VONG_1 = "Phỏng vấn vòng 1"
@@ -46,13 +46,13 @@ class Candidate(Person):
         email,
         phone,
         position_id,
-        experience_years = 0.0,
-        status = STATUS_NOP_HO_SO,
-        interview_score = 0.0,
-        source = "Khác",
-        cccd = "",
+        experience_years=0.0,
+        status=STATUS_NOP_HO_SO,
+        interview_score=0.0,
+        source="Khác",
+        cccd="",
     ):
-        # Gọi hàm khởi tạo của lớp cha Person
+        # Goi ham khoi tao cua lop cha Person
         super().__init__(person_id, full_name, email, phone)
 
         self._position_id = ""
@@ -62,7 +62,7 @@ class Candidate(Person):
         self._source = ""
         self._cccd = ""
 
-        # Gán qua setter để kiểm tra ràng buộc nghiệp vụ
+        # Gan qua setter de kiem tra rang buoc nghiep vu
         self.position_id = position_id
         self.experience_years = experience_years
         self.status = status
@@ -164,7 +164,7 @@ class Candidate(Person):
         self._interview_score = val
 
     def to_dict(self):
-        """Tuần tự hóa đối tượng Candidate thành dictionary."""
+        """Chuyen doi doi tuong Candidate thanh dictionary."""
         return {
             "person_id": self._person_id,
             "full_name": self._full_name,
@@ -178,8 +178,8 @@ class Candidate(Person):
             "source": self._source,
         }
 
-    def get_role_display(self):
-        """Hiển thị vai trò của Candidate."""
+    def hien_vai_tro(self):
+        """Hien thi vai tro cua Candidate."""
         return "Ứng viên"
 
     def __str__(self):
@@ -190,7 +190,7 @@ class Candidate(Person):
 
     @classmethod
     def from_dict(cls, data):
-        """Khởi tạo đối tượng Candidate từ dictionary."""
+        """Khoi tao doi tuong Candidate tu dictionary."""
         return cls(
             person_id=data.get("person_id", ""),
             full_name=data.get("full_name", ""),

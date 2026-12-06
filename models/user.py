@@ -2,7 +2,7 @@ from models.person import Person
 
 
 class User(Person):
-    """Lớp User đại diện cho người dùng đăng nhập hệ thống (Admin hoặc Staff)."""
+    """Lop User dai dien cho nguoi dung dang nhap he thong (Admin hoac Staff)."""
 
     ROLE_ADMIN = "Admin"
     ROLE_STAFF = "Staff"
@@ -16,7 +16,7 @@ class User(Person):
         phone,
         username,
         password_hash,
-        role = ROLE_STAFF,
+        role=ROLE_STAFF,
     ):
         super().__init__(person_id, full_name, email, phone)
 
@@ -59,14 +59,14 @@ class User(Person):
             raise ValueError(f"Vai trò '{value}' không hợp lệ. Phải là một trong: {', '.join(self.VALID_ROLES)}")
         self._role = val
 
-    def is_admin(self):
+    def la_admin(self):
         return self._role == self.ROLE_ADMIN
 
-    def is_staff(self):
+    def la_nhan_vien(self):
         return self._role == self.ROLE_STAFF
 
     def to_dict(self):
-        """Tuần tự hóa đối tượng User thành dictionary."""
+        """Chuyen doi doi tuong User thanh dictionary."""
         return {
             "person_id": self._person_id,
             "full_name": self._full_name,
@@ -77,18 +77,18 @@ class User(Person):
             "role": self._role,
         }
 
-    def get_role_display(self):
-        """Hiển thị chức danh/vai trò của người dùng."""
-        if self.is_admin():
+    def hien_vai_tro(self):
+        """Hien thi chuc danh/vai tro cua nguoi dung."""
+        if self.la_admin():
             return "Quản trị viên (Admin)"
         return "Nhân viên nhân sự (Staff)"
 
     def __str__(self):
-        return f"Tài khoản [{self._username}] - {self._full_name} ({self.get_role_display()})"
+        return f"Tài khoản [{self._username}] - {self._full_name} ({self.hien_vai_tro()})"
 
     @classmethod
     def from_dict(cls, data):
-        """Khởi tạo đối tượng User từ dictionary."""
+        """Khoi tao doi tuong User tu dictionary."""
         return cls(
             person_id=data.get("person_id", ""),
             full_name=data.get("full_name", ""),

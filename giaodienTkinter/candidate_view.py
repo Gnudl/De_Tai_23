@@ -25,13 +25,13 @@ class CandidateView(tk.Frame):
         self.current_user = current_user
         self.on_data_changed = on_data_changed
         self.selected_candidate_id = None
-        # Chỉ Admin được thêm / sửa / xóa hồ sơ; Staff xem, lọc, xuất CSV và đánh giá ở tab Lịch phỏng vấn
-        self.can_edit = current_user.is_admin()
-        self._build_layout()
-        self.refresh_all()
+        # Chi Admin duoc them / sua / xoa ho so; Staff xem, loc, xuat CSV va danh gia o tab Lich phong van
+        self.can_edit = current_user.la_admin()
+        self._tao_bo_cuc()
+        self.lam_moi()
 
-    def _build_layout(self):
-        # Tầng trên: khung nhập liệu chiếm trọn chiều ngang (gọn 3 hàng ô nhập)
+    def _tao_bo_cuc(self):
+        # Tang tren: khung nhap lieu chiem tron chieu ngang
         top_container = tk.Frame(self, bg=BG_MAIN)
         top_container.pack(fill="x", padx=10, pady=(8, 4))
 
@@ -40,15 +40,15 @@ class CandidateView(tk.Frame):
             bg=BG_CARD, fg=TEXT_MAIN, padx=12, pady=8, relief="solid", bd=1,
         )
         self.form_frame.pack(fill="x")
-        self._build_form_grid()
+        self._tao_form()
 
-        # Tầng dưới: thẻ chi tiết ứng viên (pack side="bottom" trước bảng để không bị cắt)
+        # Tang duoi: the chi tiet ung vien (pack side="bottom" truoc bang de khong bi cat)
         bottom_container = tk.Frame(self, bg=BG_MAIN)
         bottom_container.pack(side="bottom", fill="x", padx=10, pady=(4, 8))
         self.candidate_card = CandidateCard(bottom_container)
         self.candidate_card.pack(fill="both", expand=True)
 
-        # Tầng giữa: danh sách ứng viên tích hợp thanh tìm kiếm và bộ lọc
+        # Tang giua: danh sach ung vien tich hop thanh tim kiem va bo loc
         list_container = tk.Frame(self, bg=BG_MAIN)
         list_container.pack(fill="both", expand=True, padx=10, pady=4)
         self.table_frame = tk.LabelFrame(
@@ -56,15 +56,15 @@ class CandidateView(tk.Frame):
             bg=BG_CARD, fg=TEXT_MAIN, padx=10, pady=8, relief="solid", bd=1,
         )
         self.table_frame.pack(fill="both", expand=True)
-        self._build_table_grid()
+        self._tao_bang()
 
-    def _build_form_grid(self):
+    def _tao_form(self):
         f = self.form_frame
         for col in (1, 3, 5):
             f.columnconfigure(col, weight=1)
         pad = dict(pady=3)
 
-        # Hàng 0: Mã ứng viên | Họ và tên | Email
+        # Hang 0: Ma ung vien | Ho va ten | Email
         tk.Label(f, text="Mã ứng viên:*", font=FONT_BOLD, bg=BG_CARD, fg=TEXT_MAIN).grid(
             row=0, column=0, sticky="w", **pad)
         self.ent_id = ttk.Entry(f, width=16)
@@ -80,7 +80,7 @@ class CandidateView(tk.Frame):
         self.ent_email = ttk.Entry(f, width=20)
         self.ent_email.grid(row=0, column=5, sticky="ew", padx=(6, 0), **pad)
 
-        # Hàng 1: Số ĐT | Số CCCD | Vị trí
+        # Hang 1: So DT | So CCCD | Vi tri
         tk.Label(f, text="Số ĐT:*", font=FONT_BOLD, bg=BG_CARD, fg=TEXT_MAIN).grid(
             row=1, column=0, sticky="w", **pad)
         self.ent_phone = ttk.Entry(f, width=16)
@@ -96,7 +96,7 @@ class CandidateView(tk.Frame):
         self.cbo_position = ttk.Combobox(f, width=18, state="readonly")
         self.cbo_position.grid(row=1, column=5, sticky="ew", padx=(6, 0), **pad)
 
-        # Hàng 2: Kinh nghiệm | Vòng/Trạng thái | Điểm PV
+        # Hang 2: Kinh nghiem | Vong/Trang thai | Diem PV
         tk.Label(f, text="Kinh nghiệm:", font=FONT_BOLD, bg=BG_CARD, fg=TEXT_MAIN).grid(
             row=2, column=0, sticky="w", **pad)
         self.ent_exp = ttk.Entry(f, width=16)
@@ -114,7 +114,7 @@ class CandidateView(tk.Frame):
         self.ent_score.grid(row=2, column=5, sticky="ew", padx=(6, 0), **pad)
         self.ent_score.insert(0, "0")
 
-        # Hàng 3: Nguồn ứng viên (trái) + Nút tác vụ (phải)
+        # Hang 3: Nguon ung vien (trai) + Nut tac vu (phai)
         tk.Label(f, text="Nguồn ứng viên:", font=FONT_BOLD, bg=BG_CARD, fg=TEXT_MAIN).grid(
             row=3, column=0, sticky="w", pady=(8, 0))
         self.cbo_source = ttk.Combobox(f, values=SOURCE_OPTIONS, width=16)
@@ -123,53 +123,53 @@ class CandidateView(tk.Frame):
 
         btn_box = tk.Frame(f, bg=BG_CARD)
         btn_box.grid(row=3, column=2, columnspan=4, sticky="w", pady=(8, 0))
-        self.btn_add = ttk.Button(btn_box, text="Thêm", style="Primary.TButton", command=self.on_btn_add_click)
+        self.btn_add = ttk.Button(btn_box, text="Thêm", style="Primary.TButton", command=self.khi_them)
         self.btn_add.pack(side="left", padx=(0, 6))
-        self.btn_update = ttk.Button(btn_box, text="Cập nhật", command=self.on_btn_update_click)
+        self.btn_update = ttk.Button(btn_box, text="Cập nhật", command=self.khi_sua)
         self.btn_update.pack(side="left", padx=4)
-        self.btn_delete = ttk.Button(btn_box, text="Xóa", style="Danger.TButton", command=self.on_btn_delete_click)
+        self.btn_delete = ttk.Button(btn_box, text="Xóa", style="Danger.TButton", command=self.khi_xoa)
         self.btn_delete.pack(side="left", padx=4)
-        self.btn_clear = ttk.Button(btn_box, text="Làm mới form", command=self.clear_form)
+        self.btn_clear = ttk.Button(btn_box, text="Làm mới form", command=self.lam_moi_form)
         self.btn_clear.pack(side="left", padx=4)
 
         if not self.can_edit:
             for btn in (self.btn_add, self.btn_update, self.btn_delete):
                 btn.config(state="disabled")
 
-    def _build_table_grid(self):
+    def _tao_bang(self):
         f = self.table_frame
 
-        # Thanh công cụ tìm kiếm & bộ lọc gộp ngay đầu khung danh sách
+        # Thanh cong cu tim kiem va bo loc gop ngay dau khung danh sach
         toolbar = tk.Frame(f, bg=BG_CARD)
         toolbar.grid(row=0, column=0, columnspan=2, sticky="ew", pady=(0, 8))
 
         tk.Label(toolbar, text="Tìm nhanh:", font=FONT_BOLD, bg=BG_CARD, fg=TEXT_MAIN).pack(side="left")
         self.ent_search = ttk.Entry(toolbar, width=22)
         self.ent_search.pack(side="left", padx=(6, 12))
-        self.ent_search.bind("<KeyRelease>", self._on_live_search)
-        self.ent_search.bind("<Return>", lambda e: self.on_btn_search_click())
+        self.ent_search.bind("<KeyRelease>", self._khi_go_tim)
+        self.ent_search.bind("<Return>", lambda e: self.khi_tim())
 
         tk.Label(toolbar, text="Vị trí:", font=FONT_BOLD, bg=BG_CARD, fg=TEXT_MAIN).pack(side="left")
         self.cbo_filter_pos = ttk.Combobox(toolbar, width=13, state="readonly")
         self.cbo_filter_pos.pack(side="left", padx=(6, 12))
-        self.cbo_filter_pos.bind("<<ComboboxSelected>>", lambda e: self.on_btn_filter_click())
+        self.cbo_filter_pos.bind("<<ComboboxSelected>>", lambda e: self.khi_loc())
 
         tk.Label(toolbar, text="Trạng thái:", font=FONT_BOLD, bg=BG_CARD, fg=TEXT_MAIN).pack(side="left")
         status_options = [ALL_OPTION] + Candidate.VALID_STATUSES
         self.cbo_filter_status = ttk.Combobox(toolbar, values=status_options, width=16, state="readonly")
         self.cbo_filter_status.pack(side="left", padx=(6, 10))
         self.cbo_filter_status.set(ALL_OPTION)
-        self.cbo_filter_status.bind("<<ComboboxSelected>>", lambda e: self.on_btn_filter_click())
+        self.cbo_filter_status.bind("<<ComboboxSelected>>", lambda e: self.khi_loc())
 
-        ttk.Button(toolbar, text="Đặt lại", command=self.reset_filter).pack(side="left", padx=4)
+        ttk.Button(toolbar, text="Đặt lại", command=self.dat_lai_loc).pack(side="left", padx=4)
 
-        ttk.Button(toolbar, text="Xuất CSV", command=self.export_csv).pack(side="right", padx=(6, 0))
+        ttk.Button(toolbar, text="Xuất CSV", command=self.xuat_csv).pack(side="right", padx=(6, 0))
         self.lbl_count = tk.Label(
             toolbar, text="Hiển thị 0 / 0 ứng viên", font=FONT_MAIN, bg=BG_CARD, fg=TEXT_SUB
         )
         self.lbl_count.pack(side="right", padx=(8, 8))
 
-        # Bảng dữ liệu Treeview
+        # Bang du lieu Treeview
         columns = ("id", "name", "cccd", "email", "phone", "position", "exp", "score", "status")
         self.tree = ttk.Treeview(f, columns=columns, show="headings", height=11, selectmode="browse")
 
@@ -203,11 +203,11 @@ class CandidateView(tk.Frame):
         scrollbar.grid(row=1, column=1, sticky="ns")
         f.grid_rowconfigure(1, weight=1)
         f.grid_columnconfigure(0, weight=1)
-        self.tree.bind("<<TreeviewSelect>>", self.on_tree_select)
+        self.tree.bind("<<TreeviewSelect>>", self.khi_chon_uv)
 
-    # ------------------------------------------------------------------ dữ liệu
-    def refresh_positions(self):
-        job_ids = [j.position_id for j in self.recruitment_mgr.get_jobs()]
+    # Xu ly du lieu
+    def cap_nhat_ds_vi_tri(self):
+        job_ids = [j.position_id for j in self.recruitment_mgr.lay_ds_vi_tri()]
 
         self.cbo_position["values"] = job_ids
         if self.cbo_position.get() not in job_ids:
@@ -217,7 +217,7 @@ class CandidateView(tk.Frame):
         if self.cbo_filter_pos.get() not in [ALL_OPTION] + job_ids:
             self.cbo_filter_pos.set(ALL_OPTION)
 
-    def load_candidates_to_tree(self, candidates, total_count=None):
+    def nap_bang_uv(self, candidates, total_count=None):
         self.tree.delete(*self.tree.get_children())
 
         for c in candidates:
@@ -242,41 +242,41 @@ class CandidateView(tk.Frame):
             ), tags=(tag,) if tag else ())
 
         if total_count is None:
-            total_count = len(self.recruitment_mgr.get_candidates())
+            total_count = len(self.recruitment_mgr.lay_ds_uv())
         self.lbl_count.config(text=f"Hiển thị {len(candidates)} / {total_count} ứng viên")
 
-    def _query_with_current_filters(self):
+    def _loc_hien_tai(self):
         kw = self.ent_search.get().strip()
         pos = self.cbo_filter_pos.get().strip()
         status = self.cbo_filter_status.get().strip()
-        return self.recruitment_mgr.query_candidates(
+        return self.recruitment_mgr.truy_van_uv(
             keyword=kw,
             position_id=pos if pos and pos != ALL_OPTION else None,
             status=status if status and status != ALL_OPTION else None,
         )
 
-    def refresh_all(self):
-        self.refresh_positions()
-        total = len(self.recruitment_mgr.get_candidates())
-        self.load_candidates_to_tree(self._query_with_current_filters(), total_count=total)
+    def lam_moi(self):
+        self.cap_nhat_ds_vi_tri()
+        total = len(self.recruitment_mgr.lay_ds_uv())
+        self.nap_bang_uv(self._loc_hien_tai(), total_count=total)
 
         if self.selected_candidate_id:
-            curr = self.recruitment_mgr.get_candidate_by_id(self.selected_candidate_id)
+            curr = self.recruitment_mgr.tim_uv_theo_ma(self.selected_candidate_id)
             if curr:
-                self.candidate_card.update_candidate(curr)
+                self.candidate_card.cap_nhat_uv(curr)
             else:
-                self.clear_form()
+                self.lam_moi_form()
 
         if self.on_data_changed:
             self.on_data_changed()
 
-    # ------------------------------------------------------------------ form
-    def on_tree_select(self, event):
+    # Xu ly form
+    def khi_chon_uv(self, event):
         selected_items = self.tree.selection()
         if not selected_items:
             return
 
-        candidate = self.recruitment_mgr.get_candidate_by_id(selected_items[0])
+        candidate = self.recruitment_mgr.tim_uv_theo_ma(selected_items[0])
         if not candidate:
             return
 
@@ -310,9 +310,9 @@ class CandidateView(tk.Frame):
         self.ent_score.insert(0, f"{candidate.interview_score:g}")
 
         self.cbo_source.set(candidate.source)
-        self.candidate_card.update_candidate(candidate)
+        self.candidate_card.cap_nhat_uv(candidate)
 
-    def clear_form(self):
+    def lam_moi_form(self):
         self.selected_candidate_id = None
         self.ent_id.config(state="normal")
         self.ent_id.delete(0, "end")
@@ -329,9 +329,9 @@ class CandidateView(tk.Frame):
         if self.tree.selection():
             self.tree.selection_remove(self.tree.selection())
 
-        self.candidate_card.clear()
+        self.candidate_card.xoa_trang()
 
-    def _read_candidate_from_form(self):
+    def _doc_form_uv(self):
         c_id = self.ent_id.get().strip()
         name = self.ent_name.get().strip()
         email = self.ent_email.get().strip()
@@ -375,19 +375,19 @@ class CandidateView(tk.Frame):
             cccd=cccd,
         )
 
-    # ------------------------------------------------------------------ thao tác
-    def on_btn_add_click(self):
+    # Xu ly cac nut tac vu
+    def khi_them(self):
         if self.selected_candidate_id:
             messagebox.showwarning(
                 "Cảnh báo",
                 "Đang chọn một ứng viên có sẵn.\nHãy bấm 'Làm mới form' trước khi thêm ứng viên mới.")
             return
         try:
-            candidate = self._read_candidate_from_form()
-            self.recruitment_mgr.create_candidate(candidate)
+            candidate = self._doc_form_uv()
+            self.recruitment_mgr.them_uv(candidate)
             messagebox.showinfo("Thành công", f"Đã thêm mới ứng viên '{candidate.full_name}' thành công.")
-            self.clear_form()
-            self.refresh_all()
+            self.lam_moi_form()
+            self.lam_moi()
         except PermissionError as perm_err:
             messagebox.showerror("Không có quyền", str(perm_err))
         except (ValueError, TypeError) as val_err:
@@ -395,20 +395,20 @@ class CandidateView(tk.Frame):
         except Exception as err:
             messagebox.showerror("Lỗi hệ thống", f"Không thể thêm ứng viên: {err}")
 
-    def on_btn_update_click(self):
+    def khi_sua(self):
         if not self.selected_candidate_id:
             messagebox.showwarning("Cảnh báo", "Vui lòng chọn một ứng viên trong danh sách để cập nhật.")
             return
         try:
             self.ent_id.config(state="normal")
             try:
-                candidate = self._read_candidate_from_form()
+                candidate = self._doc_form_uv()
             finally:
                 self.ent_id.config(state="disabled")
 
-            self.recruitment_mgr.update_candidate(candidate)
+            self.recruitment_mgr.sua_uv(candidate)
             messagebox.showinfo("Thành công", f"Đã cập nhật ứng viên '{candidate.full_name}' thành công.")
-            self.refresh_all()
+            self.lam_moi()
         except PermissionError as perm_err:
             messagebox.showerror("Không có quyền", str(perm_err))
         except (ValueError, TypeError) as val_err:
@@ -416,7 +416,7 @@ class CandidateView(tk.Frame):
         except Exception as err:
             messagebox.showerror("Lỗi hệ thống", f"Không thể cập nhật ứng viên: {err}")
 
-    def on_btn_delete_click(self):
+    def khi_xoa(self):
         if not self.selected_candidate_id:
             messagebox.showwarning("Cảnh báo", "Vui lòng chọn một ứng viên trong danh sách để xóa.")
             return
@@ -429,10 +429,10 @@ class CandidateView(tk.Frame):
             return
 
         try:
-            self.recruitment_mgr.delete_candidate(self.selected_candidate_id, current_user=self.current_user)
+            self.recruitment_mgr.xoa_uv(self.selected_candidate_id, current_user=self.current_user)
             messagebox.showinfo("Thành công", f"Đã xóa ứng viên '{self.selected_candidate_id}' thành công.")
-            self.clear_form()
-            self.refresh_all()
+            self.lam_moi_form()
+            self.lam_moi()
         except PermissionError as perm_err:
             messagebox.showerror("Không có quyền", str(perm_err))
         except ValueError as val_err:
@@ -440,27 +440,27 @@ class CandidateView(tk.Frame):
         except Exception as err:
             messagebox.showerror("Lỗi hệ thống", f"Không thể xóa ứng viên: {err}")
 
-    def _on_live_search(self, event=None):
-        self.on_btn_search_click()
+    def _khi_go_tim(self, event=None):
+        self.khi_tim()
 
-    def on_btn_search_click(self):
+    def khi_tim(self):
         try:
-            total = len(self.recruitment_mgr.get_candidates())
-            self.load_candidates_to_tree(self._query_with_current_filters(), total_count=total)
+            total = len(self.recruitment_mgr.lay_ds_uv())
+            self.nap_bang_uv(self._loc_hien_tai(), total_count=total)
         except Exception as err:
             messagebox.showerror("Lỗi tìm kiếm", str(err))
 
-    def on_btn_filter_click(self):
-        self.on_btn_search_click()
+    def khi_loc(self):
+        self.khi_tim()
 
-    def reset_filter(self):
+    def dat_lai_loc(self):
         self.ent_search.delete(0, "end")
         self.cbo_filter_pos.set(ALL_OPTION)
         self.cbo_filter_status.set(ALL_OPTION)
-        all_candidates = self.recruitment_mgr.get_candidates()
-        self.load_candidates_to_tree(all_candidates, total_count=len(all_candidates))
+        all_candidates = self.recruitment_mgr.lay_ds_uv()
+        self.nap_bang_uv(all_candidates, total_count=len(all_candidates))
 
-    def export_csv(self):
+    def xuat_csv(self):
         filepath = filedialog.asksaveasfilename(
             defaultextension=".csv",
             filetypes=[("CSV file (*.csv)", "*.csv"), ("All files", "*.*")],
@@ -473,11 +473,11 @@ class CandidateView(tk.Frame):
         try:
             selected_candidates = []
             for item_id in self.tree.get_children():
-                c = self.recruitment_mgr.get_candidate_by_id(item_id)
+                c = self.recruitment_mgr.tim_uv_theo_ma(item_id)
                 if c:
                     selected_candidates.append(c)
 
-            self.recruitment_mgr.export_candidates_to_csv(filepath, selected_candidates)
+            self.recruitment_mgr.xuat_csv(filepath, selected_candidates)
             messagebox.showinfo("Thành công",
                                 f"Xuất báo cáo thành công ({len(selected_candidates)} ứng viên).\n"
                                 f"File đã lưu tại: {filepath}")

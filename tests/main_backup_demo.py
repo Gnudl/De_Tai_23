@@ -10,8 +10,8 @@ sys.path.insert(0, str(project_dir))
 from services.file_manager import FileManager, JSONCorruptedError
 
 
-def main():
-    # Mỗi lần chạy dùng thư mục riêng, giữ lại để xem bản sao lưu.
+def chay_demo():
+    # Moi lan chay dung thu muc rieng, giu lai de xem ban sao luu
     demo_root = project_dir / "tests" / "demo_backup"
     demo_root.mkdir(parents=True, exist_ok=True)
     folder = Path(mkdtemp(prefix="run_", dir=demo_root))
@@ -19,7 +19,7 @@ def main():
     results = []
 
     print("1. Đọc tệp không tồn tại")
-    result = file_manager.read_json("missing.json")
+    result = file_manager.doc_json("missing.json")
     passed = result == [] and json.loads(
         (folder / "missing.json").read_text(encoding="utf-8")
     ) == []
@@ -30,7 +30,7 @@ def main():
 
     print("\n2. Đọc tệp rỗng")
     (folder / "empty.json").write_text("", encoding="utf-8")
-    result = file_manager.read_json("empty.json")
+    result = file_manager.doc_json("empty.json")
     passed = result == []
     results.append(passed)
     print("Dữ liệu:", result)
@@ -42,7 +42,7 @@ def main():
     before = broken_path.read_bytes()
     rejected = False
     try:
-        file_manager.read_json("broken.json")
+        file_manager.doc_json("broken.json")
     except JSONCorruptedError:
         rejected = True
         print("Lỗi: JSONCorruptedError - JSON hỏng, không có backup hợp lệ")
@@ -55,25 +55,25 @@ def main():
     new_data = [{"person_id": "C01", "full_name": "Nguyễn Văn Bình"}]
 
     print("\n4. Ghi đè và sao lưu dữ liệu cũ")
-    file_manager.write_json("candidates.json", old_data)
-    file_manager.write_json("candidates.json", new_data)
+    file_manager.ghi_json("candidates.json", old_data)
+    file_manager.ghi_json("candidates.json", new_data)
     backup_path = folder / "backups" / "candidates.json.bak"
     backup_data = json.loads(backup_path.read_text(encoding="utf-8"))
-    passed = file_manager.read_json("candidates.json") == new_data and backup_data == old_data
+    passed = file_manager.doc_json("candidates.json") == new_data and backup_data == old_data
     results.append(passed)
-    print("Dữ liệu mới:", file_manager.read_json("candidates.json"))
+    print("Dữ liệu mới:", file_manager.doc_json("candidates.json"))
     print("Dữ liệu backup:", backup_data)
     print("Đạt:", passed)
 
     print("\n5. Mô phỏng lỗi khi thay thế tệp chính")
-    file_manager.write_json("write_error.json", old_data)
+    file_manager.ghi_json("write_error.json", old_data)
     target = folder / "write_error.json"
     before = target.read_bytes()
     rejected = False
     with patch("services.file_manager.os.replace",
                side_effect=PermissionError("Lỗi ghi giả lập")):
         try:
-            file_manager.write_json("write_error.json", new_data)
+            file_manager.ghi_json("write_error.json", new_data)
         except PermissionError as error:
             rejected = True
             print("Lỗi:", error)
@@ -86,7 +86,7 @@ def main():
 
     print("\n6. Tệp chính hỏng, có backup hợp lệ")
     (folder / "candidates.json").write_text("{broken", encoding="utf-8")
-    result = file_manager.read_json("candidates.json")
+    result = file_manager.doc_json("candidates.json")
     saved_data = json.loads((folder / "candidates.json").read_text(encoding="utf-8"))
     passed = result == old_data and saved_data == old_data
     results.append(passed)
@@ -100,4 +100,4 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    chay_demo()

@@ -7,57 +7,57 @@ from datetime import datetime
 
 
 class JSONCorruptedError(Exception):
-    """Ngoại lệ ném ra khi file JSON bị hỏng cú pháp và không thể khôi phục từ bản backup."""
+    """Ngoai le nem ra khi file JSON bi hong cu phap va khong the khoi phuc tu backup."""
     pass
 
 
-def get_base_dir():
-    """Xác định thư mục gốc của ứng dụng một cách an toàn"""
+def lay_thu_muc_goc():
+    """Xac dinh thu muc goc cua ung dung mot cach an toan."""
     if getattr(sys, "frozen", False):
         return os.path.dirname(sys.executable)
     return os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 
 
 class FileManager:
-    """Đọc, ghi và sao lưu file JSON."""
+    """Doc, ghi va sao luu file JSON."""
 
-    def __init__(self, base_dir = None, backup_dir = None):
-        self.base_dir = os.path.abspath(base_dir) if base_dir else get_base_dir()
+    def __init__(self, base_dir=None, backup_dir=None):
+        self.base_dir = os.path.abspath(base_dir) if base_dir else lay_thu_muc_goc()
 
         if backup_dir:
             self.backup_dir = os.path.abspath(backup_dir)
         else:
-            # Đường dẫn backup chuẩn duy nhất theo cấu trúc dự án: backups/ tại gốc
+            # Duong dan backup chuan duy nhat: backups/ tai goc du an
             self.backup_dir = os.path.join(self.base_dir, "backups")
 
-        # Đảm bảo thư mục backup tồn tại
+        # Dam bao thu muc backup ton tai
         os.makedirs(self.backup_dir, exist_ok=True)
 
-    def resolve_path(self, filepath):
-        """Chuyển đổi đường dẫn tương đối thành tuyệt đối dựa trên base_dir."""
+    def lay_duong_dan(self, filepath):
+        """Chuyen doi duong dan tuong doi thanh tuyet doi dua tren base_dir."""
         if os.path.isabs(filepath):
             return filepath
         return os.path.abspath(os.path.join(self.base_dir, filepath))
 
-    def find_latest_valid_backup(self, filepath):
-        """Tìm kiếm bản sao lưu (.bak) hợp lệ gần nhất của file được chỉ định trong thư mục backups."""
+    def tim_sao_luu_moi(self, filepath):
+        """Tim kiem ban sao luu (.bak) hop le gan nhat trong thu muc backups."""
         filename = os.path.basename(filepath)
         name_no_ext = os.path.splitext(filename)[0]
 
         candidates = []
         if os.path.exists(self.backup_dir):
             for entry in os.listdir(self.backup_dir):
-                # Khớp mẫu: name_no_ext*.bak hoặc name_no_ext*.json.bak
+                # Khop mau: name_no_ext*.bak hoac name_no_ext*.json.bak
                 if entry.startswith(name_no_ext) and (entry.endswith(".bak") or entry.endswith(".bak.latest")):
                     full_path = os.path.join(self.backup_dir, entry)
                     if os.path.isfile(full_path):
                         candidates.append(full_path)
 
-        # Sắp xếp theo thời gian chỉnh sửa mới nhất trước (mtime giảm dần)
+        # Sap xep theo thoi gian chinh sua moi nhat truoc
         candidates.sort(key=lambda p: os.path.getmtime(p), reverse=True)
 
         for candidate_path in candidates:
-            # Kiểm tra xem bản backup có đọc được JSON hợp lệ và không rỗng hay không
+            # Kiem tra ban backup co doc duoc JSON hop le va khong rong hay khong
             if os.path.getsize(candidate_path) == 0:
                 continue
             try:
@@ -67,14 +67,14 @@ class FileManager:
                         json.loads(content)
                         return candidate_path
             except (json.JSONDecodeError, OSError):
-                # Bỏ qua bản backup hỏng, tiếp tục tìm bản cũ hơn còn nguyên vẹn
+                # Bo qua ban backup hong, tiep tuc tim ban cu hon
                 continue
 
         return None
 
-    def create_backup(self, filepath):
-        """Tạo bản sao lưu cho file hiện tại vào thư mục backup."""
-        abs_path = self.resolve_path(filepath)
+    def tao_sao_luu(self, filepath):
+        """Tao ban sao luu cho file hien tai vao thu muc backup."""
+        abs_path = self.lay_duong_dan(filepath)
         if not os.path.exists(abs_path) or os.path.getsize(abs_path) == 0:
             return None
 
@@ -84,39 +84,39 @@ class FileManager:
         backup_filename = f"{filename}_{timestamp}.bak"
         backup_path = os.path.join(self.backup_dir, backup_filename)
 
-        # Sao chép dữ liệu hiện tại sang file backup
+        # Sao chep du lieu hien tai sang file backup
         shutil.copy2(abs_path, backup_path)
 
-        # Đồng thời cập nhật bản sao lưu 'latest' để dễ truy vết
+        # Cap nhat them ban sao luu moi nhat de de truy vet
         latest_path = os.path.join(self.backup_dir, f"{filename}.bak")
         shutil.copy2(abs_path, latest_path)
 
         return backup_path
 
-    def restore_backup(self, backup_filepath, target_filepath):
-        """Khôi phục dữ liệu từ bản backup sang file đích bằng cơ chế ghi nguyên tử (atomic write)."""
-        abs_target = self.resolve_path(target_filepath)
+    def phuc_hoi_sao_luu(self, backup_filepath, target_filepath):
+        """Khoi phuc du lieu tu ban backup sang file dich bang ghi nguyen tu."""
+        abs_target = self.lay_duong_dan(target_filepath)
         with open(backup_filepath, "r", encoding="utf-8") as bf:
             data = json.load(bf)
-        # Ghi lại vào file đích nhưng không tạo backup mới trong lúc khôi phục
-        self.write_json(abs_target, data, backup=False)
+        # Ghi lai vao file dich nhung khong tao backup moi trong luc khoi phuc
+        self.ghi_json(abs_target, data, backup=False)
 
-    def read_json(self, filepath, default = None):
-        """Đọc dữ liệu từ file JSON một cách an toàn"""
-        abs_path = self.resolve_path(filepath)
+    def doc_json(self, filepath, default=None):
+        """Doc du lieu tu file JSON mot cach an toan."""
+        abs_path = self.lay_duong_dan(filepath)
         effective_default = [] if default is None else default
 
-        # 1. Trường hợp file chưa tồn tại
+        # 1. Truong hop file chua ton tai
         if not os.path.exists(abs_path):
             os.makedirs(os.path.dirname(abs_path), exist_ok=True)
-            self.write_json(abs_path, effective_default, backup=False)
+            self.ghi_json(abs_path, effective_default, backup=False)
             return effective_default
 
-        # 2. Trường hợp file 0-byte
+        # 2. Truong hop file 0-byte
         if os.path.getsize(abs_path) == 0:
             return effective_default
 
-        # 3. Đọc và phân tích cú pháp JSON
+        # 3. Doc va phan tich cu phap JSON
         try:
             with open(abs_path, "r", encoding="utf-8") as f:
                 content = f.read().strip()
@@ -124,11 +124,10 @@ class FileManager:
                     return effective_default
                 return json.loads(content)
         except json.JSONDecodeError as decode_err:
-            # 4. JSON sai cú pháp -> Tự động tìm kiếm bản backup gần nhất
-            backup_file = self.find_latest_valid_backup(abs_path)
+            # 4. JSON sai cu phap -> tu dong tim ban backup gan nhat
+            backup_file = self.tim_sao_luu_moi(abs_path)
             if backup_file:
-                # Phục hồi dữ liệu từ bản backup
-                self.restore_backup(backup_file, abs_path)
+                self.phuc_hoi_sao_luu(backup_file, abs_path)
                 with open(abs_path, "r", encoding="utf-8") as f:
                     return json.load(f)
             else:
@@ -137,17 +136,17 @@ class FileManager:
                     f"và không tìm thấy bất kỳ bản backup .bak hợp lệ nào để khôi phục."
                 )
 
-    def write_json(self, filepath, data, backup = True):
-        """Ghi JSON qua file tạm và sao lưu dữ liệu cũ."""
-        abs_path = self.resolve_path(filepath)
+    def ghi_json(self, filepath, data, backup=True):
+        """Ghi JSON qua file tam va sao luu du lieu cu."""
+        abs_path = self.lay_duong_dan(filepath)
         target_dir = os.path.dirname(abs_path)
         os.makedirs(target_dir, exist_ok=True)
 
-        # Sao lưu dữ liệu cũ (nếu có và được yêu cầu)
+        # Sao luu du lieu cu neu co va duoc yeu cau
         if backup and os.path.exists(abs_path) and os.path.getsize(abs_path) > 0:
-            self.create_backup(abs_path)
+            self.tao_sao_luu(abs_path)
 
-        # Tạo file tạm .tmp trong cùng thư mục để đảm bảo cùng phân vùng đĩa (Atomic trên OS)
+        # Tao file tam .tmp trong cung thu muc de ghi nguyen tu
         fd, temp_path = tempfile.mkstemp(
             dir=target_dir,
             prefix=f".{os.path.basename(abs_path)}.",
@@ -155,20 +154,20 @@ class FileManager:
         )
 
         try:
-            # Ghi dữ liệu vào file tạm
+            # Ghi du lieu vao file tam
             with os.fdopen(fd, "w", encoding="utf-8") as tmp_file:
                 json.dump(data, tmp_file, ensure_ascii=False, indent=2)
                 tmp_file.flush()
                 os.fsync(tmp_file.fileno())
 
-            # Kiểm tra tính toàn vẹn của dữ liệu trong file tạm
+            # Kiem tra tinh toan ven cua file tam
             with open(temp_path, "r", encoding="utf-8") as verify_file:
                 json.load(verify_file)
 
-            # Hoán đổi nguyên tử thay thế file chính
+            # Hoan doi nguyen tu thay the file chinh
             os.replace(temp_path, abs_path)
         except Exception as write_err:
-            # Dọn dẹp file tạm nếu có lỗi xảy ra trong quá trình ghi
+            # Don dep file tam neu co loi
             if os.path.exists(temp_path):
                 try:
                     os.remove(temp_path)

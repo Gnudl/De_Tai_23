@@ -1,18 +1,18 @@
-# Hình phễu tuyển dụng
+# Hinh pheu tuyen dung
 import tkinter as tk
 
 
 class FunnelCanvas(tk.Canvas):
-    # Dải màu xanh dương gradient từ nhạt sang đậm (Đạt/Offer đậm nhất)
+    # Dai mau xanh duong gradient tu nhat sang dam (Dat/Offer dam nhat)
     STAGE_COLORS = [
-        "#DBEAFE",  # Nộp hồ sơ (rất nhạt)
-        "#93C5FD",  # Duyệt CV (nhạt)
-        "#60A5FA",  # Phỏng vấn vòng 1 (vừa)
-        "#2563EB",  # Phỏng vấn vòng 2 (đậm)
-        "#1E3A8A",  # Đạt/Offer (rất đậm)
+        "#DBEAFE",  # Nop ho so (rat nhat)
+        "#93C5FD",  # Duyet CV (nhat)
+        "#60A5FA",  # Phong van vong 1 (vua)
+        "#2563EB",  # Phong van vong 2 (dam)
+        "#1E3A8A",  # Dat/Offer (rat dam)
     ]
-    REJECTED_COLOR = "#DC2626"  # Loại ứng viên
-    HIRED_COLOR = "#1E3A8A"     # Trúng tuyển
+    REJECTED_COLOR = "#DC2626"  # Loai ung vien
+    HIRED_COLOR = "#1E3A8A"     # Trung tuyen
     SEQUENTIAL_STAGES = [
         "Nộp hồ sơ", "Duyệt CV", "Phỏng vấn vòng 1", "Phỏng vấn vòng 2", "Đạt/Offer",
     ]
@@ -24,16 +24,16 @@ class FunnelCanvas(tk.Canvas):
         super().__init__(parent, *args, **kwargs)
         self._stats_data = None
         self.on_stage_click = on_stage_click
-        self.bind("<Configure>", self._on_resize)
+        self.bind("<Configure>", self._khi_doi_co)
 
-    def set_statistics(self, stats):
+    def dat_so_lieu(self, stats):
         self._stats_data = stats
-        self.draw()
+        self.ve_pheu()
 
-    def _on_resize(self, event):
-        self.draw()
+    def _khi_doi_co(self, event):
+        self.ve_pheu()
 
-    def _bind_clickable(self, tag, stage_name):
+    def _gan_click(self, tag, stage_name):
         if not self.on_stage_click:
             return
         self.tag_bind(tag, "<Button-1>", lambda e, name=stage_name: self.on_stage_click(name))
@@ -41,12 +41,12 @@ class FunnelCanvas(tk.Canvas):
         self.tag_bind(tag, "<Leave>", lambda e: self.config(cursor=""))
 
     @staticmethod
-    def _text_color(hex_color):
-        # Nền sáng dùng chữ tối, nền đậm dùng chữ trắng để luôn dễ đọc
+    def _mau_chu(hex_color):
+        # Nen sang dung chu toi, nen dam dung chu trang de luon de doc
         r, g, b = (int(hex_color[i:i + 2], 16) for i in (1, 3, 5))
         return "#1E293B" if (0.299 * r + 0.587 * g + 0.114 * b) > 155 else "#FFFFFF"
 
-    def draw(self):
+    def ve_pheu(self):
         self.delete("all")
         width = self.winfo_width()
         height = self.winfo_height()
@@ -105,9 +105,9 @@ class FunnelCanvas(tk.Canvas):
 
             label_text = f"{item['name']}: {item['cont']} ({item['percentage']}%)"
             self.create_text(center_x, (y_top + y_bot) / 2, text=label_text,
-                             font=("Segoe UI", 10, "bold"), fill=self._text_color(color),
+                             font=("Segoe UI", 10, "bold"), fill=self._mau_chu(color),
                              tags=(tag,))
-            self._bind_clickable(tag, item["name"])
+            self._gan_click(tag, item["name"])
 
         footer_y = height - 20
         rejected_pct = round((rejected / total * 100), 1) if total > 0 else 0.0
@@ -116,10 +116,10 @@ class FunnelCanvas(tk.Canvas):
                          text=f"Trúng tuyển: {hired} ({hire_rate}%)",
                          font=("Segoe UI", 10, "bold"), fill=self.HIRED_COLOR,
                          tags=("stage_hired",))
-        self._bind_clickable("stage_hired", "Đạt/Offer")
+        self._gan_click("stage_hired", "Đạt/Offer")
 
         self.create_text(width - right_margin, footer_y, anchor="e",
                          text=f"Đã loại: {rejected} ({rejected_pct}%)",
                          font=("Segoe UI", 10, "bold"), fill=self.REJECTED_COLOR,
                          tags=("stage_rejected",))
-        self._bind_clickable("stage_rejected", "Loại")
+        self._gan_click("stage_rejected", "Loại")

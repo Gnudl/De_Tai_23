@@ -1,4 +1,4 @@
-# Giao diện đăng nhập
+# Giao dien dang nhap
 import tkinter as tk
 from tkinter import ttk, messagebox
 
@@ -10,9 +10,9 @@ from giaodienTkinter.custom_widgets import (
     FONT_TITLE,
     TEXT_MAIN,
     TEXT_SUB,
-    apply_modern_style,
-    load_logo,
-    set_app_icon,
+    ap_dung_gd,
+    tai_logo,
+    dat_icon,
 )
 
 
@@ -24,13 +24,13 @@ class LoginWindow(tk.Tk):
 
         self.title("Đăng Nhập - Hệ Thống Quản Lý Tuyển Dụng")
         self.resizable(False, False)
-        apply_modern_style(self)
-        set_app_icon(self)
-        self._build_gd()
-        self._center_window(430, self.winfo_reqheight())
+        ap_dung_gd(self)
+        dat_icon(self)
+        self._tao_gd()
+        self._can_giua(430, self.winfo_reqheight())
 
-    # Căn giữa màn hình
-    def _center_window(self, width, height):
+    # Can giua man hinh
+    def _can_giua(self, width, height):
         self.update_idletasks()
         width = max(width, self.winfo_reqwidth())
         height = max(height, self.winfo_reqheight())
@@ -40,14 +40,14 @@ class LoginWindow(tk.Tk):
         y = max(0, (screen_height // 2) - (height // 2))
         self.geometry(f"{width}x{height}+{x}+{y}")
 
-    def _build_gd(self):
-        # Logo chương trình (thiếu file logo thì bỏ qua, không làm chương trình lỗi)
-        self.logo_image = load_logo(self, 76)
+    def _tao_gd(self):
+        # Logo chuong trinh (thieu file logo thi bo qua, khong lam chuong trinh loi)
+        self.logo_image = tai_logo(self, 76)
         if self.logo_image is not None:
             self.logo_label = tk.Label(self, image=self.logo_image, bg=BG_MAIN)
             self.logo_label.pack(pady=(18, 6))
 
-        # Tiêu đề
+        # Tieu de
         lbl_header = tk.Label(self, text="HỆ THỐNG QUẢN LÝ TUYỂN DỤNG",
                               font=FONT_TITLE, bg=BG_MAIN, fg=TEXT_MAIN)
         lbl_header.pack(padx=15, pady=(4, 2))
@@ -56,7 +56,7 @@ class LoginWindow(tk.Tk):
                            font=FONT_MAIN, bg=BG_MAIN, fg=TEXT_SUB)
         lbl_sub.pack(pady=(0, 12))
 
-        # Khung đăng nhập (bên trong LabelFrame chỉ dùng grid)
+        # Khung dang nhap (ben trong LabelFrame chi dung grid)
         frame_login = tk.LabelFrame(
             self, text=" THÔNG TIN TÀI KHOẢN ", font=FONT_BOLD,
             bg=BG_CARD, fg=TEXT_MAIN, padx=16, pady=14,
@@ -76,29 +76,29 @@ class LoginWindow(tk.Tk):
         self.ent_password = ttk.Entry(frame_login, width=24, show="*", font=("Segoe UI", 10))
         self.ent_password.grid(row=1, column=1, sticky="ew", padx=(10, 0), pady=6)
 
-        # Hiện/ẩn mật khẩu
+        # Hien/an mat khau
         self.show_password = tk.BooleanVar(value=False)
         self.check_show_password = ttk.Checkbutton(
             frame_login, text="Hiện mật khẩu",
             variable=self.show_password,
-            command=self.toggle_password_visibility,
+            command=self.hien_an_mat_khau,
         )
         self.check_show_password.grid(row=2, column=1, sticky="w", padx=(10, 0), pady=(2, 4))
 
-        # Bắt sự kiện phím Enter
+        # Bat su kien phim Enter
         self.ent_username.bind("<Return>", lambda e: self.ent_password.focus_set())
-        self.ent_password.bind("<Return>", lambda e: self.do_login())
+        self.ent_password.bind("<Return>", lambda e: self.xu_ly_dang_nhap())
 
-        # Nút đăng nhập màu xanh dương
+        # Nut dang nhap mau xanh duong
         self.btn_login = ttk.Button(
-            self, text="ĐĂNG NHẬP", style="Primary.TButton", command=self.do_login
+            self, text="ĐĂNG NHẬP", style="Primary.TButton", command=self.xu_ly_dang_nhap
         )
         self.btn_login.pack(pady=(14, 18), ipadx=18, ipady=2)
 
-    def toggle_password_visibility(self):
+    def hien_an_mat_khau(self):
         self.ent_password.config(show="" if self.show_password.get() else "*")
 
-    def do_login(self):
+    def xu_ly_dang_nhap(self):
         username = self.ent_username.get().strip()
         password = self.ent_password.get()
 
@@ -113,7 +113,7 @@ class LoginWindow(tk.Tk):
             self.ent_password.focus_set()
             return
         try:
-            user = self.auth_service.login(username, password)
+            user = self.auth_service.dang_nhap(username, password)
         except Exception as e:
             messagebox.showerror("Lỗi đăng nhập",
                                  f"Không thể đăng nhập do lỗi hệ thống:\n{e}", parent=self)

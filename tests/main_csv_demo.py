@@ -10,8 +10,8 @@ from services.file_manager import FileManager
 from services.recruitment_mgr import RecruitmentManager
 
 
-def main():
-    # Dữ liệu chạy thử được lưu riêng trong tests.
+def chay_demo():
+    # Du lieu chay thu duoc luu rieng trong tests
     demo_dir = project_dir / "tests" / "demo_csv"
     file_manager = FileManager(demo_dir)
     manager = RecruitmentManager(file_manager)
@@ -24,7 +24,7 @@ def main():
     ]
 
     print("1. Xuất danh sách ứng viên")
-    path = manager.export_candidates_to_csv(
+    path = manager.xuat_csv(
         "output/candidates_sample.csv", candidates
     )
     print("Đã xuất: candidates_sample.csv")
@@ -47,7 +47,7 @@ def main():
           names == [candidate.full_name for candidate in candidates])
 
     print("\n3. Xuất danh sách rỗng")
-    empty_path = manager.export_candidates_to_csv(
+    empty_path = manager.xuat_csv(
         "output/candidates_empty.csv", []
     )
     with open(empty_path, "r", newline="", encoding="utf-8-sig") as file:
@@ -61,4 +61,4 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    chay_demo()

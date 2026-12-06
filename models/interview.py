@@ -1,4 +1,4 @@
-"""Lịch và kết quả phỏng vấn. Mỗi bản ghi giữ nguyên lịch sử một vòng."""
+"""Lich va ket qua phong van. Moi ban ghi giu nguyen lich su mot vong."""
 
 from dataclasses import dataclass
 from datetime import datetime

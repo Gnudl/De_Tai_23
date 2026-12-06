@@ -16,9 +16,8 @@ from giaodienTkinter.custom_widgets import (
     FONT_BOLD,
     FONT_MAIN,
     TEXT_MAIN,
-    TEXT_SUB,
-    apply_modern_style,
-    set_app_icon,
+    ap_dung_gd,
+    dat_icon,
 )
 
 
@@ -34,21 +33,21 @@ class MainWindow(tk.Tk):
         self._crawl_queue = queue.Queue()
         self.selected_job_id = None
         self._editing_interview_date = None
-        # Chỉ Admin được thêm / sửa / xóa vị trí tuyển dụng
-        self.can_edit = current_user.is_admin()
+        # Chi Admin duoc them / sua / xoa vi tri tuyen dung
+        self.can_edit = current_user.la_admin()
 
         self.title("Hệ thống Quản lý Tuyển dụng - Đề tài 23")
         self.minsize(980, 640)
-        apply_modern_style(self)
-        set_app_icon(self)
+        ap_dung_gd(self)
+        dat_icon(self)
 
-        self._build_menu()
-        # Thanh trạng thái pack TRƯỚC notebook để không bị ẩn khi cửa sổ nhỏ
-        self._build_status_bar()
-        self._build_tabs()
-        self._center_window(1120, 720)
+        self._tao_menu()
+        # Thanh trang thai pack TRUOC notebook de khong bi an khi cua so nho
+        self._tao_thanh_trang_thai()
+        self._tao_cac_tab()
+        self._can_giua(1120, 720)
 
-    def _center_window(self, width, height):
+    def _can_giua(self, width, height):
         self.update_idletasks()
         width = min(width, self.winfo_screenwidth() - 20)
         height = min(height, self.winfo_screenheight() - 80)
@@ -56,11 +55,11 @@ class MainWindow(tk.Tk):
         y = max(0, (self.winfo_screenheight() // 2) - (height // 2) - 20)
         self.geometry(f"{width}x{height}+{x}+{y}")
 
-    def _build_menu(self):
+    def _tao_menu(self):
         menubar = tk.Menu(self)
 
         menu_system = tk.Menu(menubar, tearoff=0)
-        menu_system.add_command(label="Đăng xuất", command=self.do_logout)
+        menu_system.add_command(label="Đăng xuất", command=self.xu_ly_dang_xuat)
         menu_system.add_separator()
         menu_system.add_command(label="Thoát", command=self.destroy)
         menubar.add_cascade(label="Hệ thống", menu=menu_system)
@@ -81,41 +80,41 @@ class MainWindow(tk.Tk):
 
         self.config(menu=menubar)
 
-    def _build_tabs(self):
+    def _tao_cac_tab(self):
         self.notebook = ttk.Notebook(self, style="Hidden.TNotebook")
         self.notebook.pack(fill="both", expand=True)
 
-        # Tab 0: Quản lý Ứng viên
+        # Tab 0: Quan ly Ung vien
         self.tab_candidates = CandidateView(
             self.notebook,
             recruitment_mgr=self.recruitment_mgr,
             current_user=self.current_user,
-            on_data_changed=self.on_candidate_data_changed,
+            on_data_changed=self.khi_uv_thay_doi,
         )
         self.notebook.add(self.tab_candidates, text=" Ứng viên ")
 
-        # Tab 1: Quản lý Vị trí Tuyển dụng
+        # Tab 1: Quan ly Vi tri Tuyen dung
         self.tab_jobs = tk.Frame(self.notebook, bg=BG_MAIN)
-        self._build_jobs_tab()
+        self._tao_tab_vi_tri()
         self.notebook.add(self.tab_jobs, text=" Vị trí tuyển dụng ")
 
-        # Tab 2: Quản lý Lịch phỏng vấn
+        # Tab 2: Quan ly Lich phong van
         self.tab_interviews = tk.Frame(self.notebook, bg=BG_MAIN)
-        self._build_interview_tab()
+        self._tao_tab_pv()
         self.notebook.add(self.tab_interviews, text=" Lịch phỏng vấn ")
 
-        # Tab 3: Thống kê (Biểu đồ phễu + Nguồn ứng viên)
+        # Tab 3: Thong ke (Bieu do pheu + Nguon ung vien)
         self.tab_stats = tk.Frame(self.notebook, bg=BG_MAIN)
-        self._build_stats_tab()
+        self._tao_tab_thong_ke()
         self.notebook.add(self.tab_stats, text=" Thống kê ")
 
         # Tab 4: Crawl Tin IT
         self.tab_crawler = tk.Frame(self.notebook, bg=BG_MAIN)
-        self._build_crawler_tab()
+        self._tao_tab_crawl()
         self.notebook.add(self.tab_crawler, text=" Crawl tin IT ")
 
-    # ------------------------------------------------------------------ tab vị trí
-    def _build_jobs_tab(self):
+    # Tab vi tri tuyen dung
+    def _tao_tab_vi_tri(self):
         parent = self.tab_jobs
         self.job_form_frame = tk.LabelFrame(
             parent, text=" THÔNG TIN VỊ TRÍ TUYỂN DỤNG ", font=FONT_BOLD,
@@ -174,19 +173,19 @@ class MainWindow(tk.Tk):
         btn_box.grid(row=3, column=0, columnspan=6, sticky="ew", pady=(10, 2))
 
         self.btn_job_add = ttk.Button(
-            btn_box, text="Thêm vị trí", style="Primary.TButton", command=self.on_btn_job_add
+            btn_box, text="Thêm vị trí", style="Primary.TButton", command=self.khi_them_vi_tri
         )
         self.btn_job_add.pack(side="left", padx=(0, 6))
 
-        self.btn_job_update = ttk.Button(btn_box, text="Cập nhật", command=self.on_btn_job_update)
+        self.btn_job_update = ttk.Button(btn_box, text="Cập nhật", command=self.khi_sua_vi_tri)
         self.btn_job_update.pack(side="left", padx=4)
 
         self.btn_job_delete = ttk.Button(
-            btn_box, text="Xóa vị trí", style="Danger.TButton", command=self.on_btn_job_delete
+            btn_box, text="Xóa vị trí", style="Danger.TButton", command=self.khi_xoa_vi_tri
         )
         self.btn_job_delete.pack(side="left", padx=4)
 
-        self.btn_job_clear = ttk.Button(btn_box, text="Làm mới form", command=self.clear_job_form)
+        self.btn_job_clear = ttk.Button(btn_box, text="Làm mới form", command=self.lam_moi_form_vi_tri)
         self.btn_job_clear.pack(side="left", padx=4)
 
         if not self.can_edit:
@@ -228,12 +227,12 @@ class MainWindow(tk.Tk):
         self.job_table_frame.grid_rowconfigure(0, weight=1)
         self.job_table_frame.grid_columnconfigure(0, weight=1)
 
-        self.job_tree.bind("<<TreeviewSelect>>", self.on_job_tree_select)
-        self.refresh_job_list()
+        self.job_tree.bind("<<TreeviewSelect>>", self.khi_chon_vi_tri)
+        self.lam_moi_ds_vi_tri()
 
-    def refresh_job_list(self):
+    def lam_moi_ds_vi_tri(self):
         self.job_tree.delete(*self.job_tree.get_children())
-        for j in self.recruitment_mgr.get_jobs():
+        for j in self.recruitment_mgr.lay_ds_vi_tri():
             self.job_tree.insert("", "end", iid=j.position_id, values=(
                 j.position_id,
                 j.title,
@@ -244,11 +243,11 @@ class MainWindow(tk.Tk):
                 j.status,
             ))
 
-    def on_job_tree_select(self, event):
+    def khi_chon_vi_tri(self, event):
         selected = self.job_tree.selection()
         if not selected:
             return
-        job = self.recruitment_mgr.get_job_by_id(selected[0])
+        job = self.recruitment_mgr.tim_vi_tri(selected[0])
         if not job:
             return
 
@@ -279,7 +278,7 @@ class MainWindow(tk.Tk):
         self.ent_job_req.delete(0, "end")
         self.ent_job_req.insert(0, job.requirements)
 
-    def clear_job_form(self):
+    def lam_moi_form_vi_tri(self):
         self.selected_job_id = None
         self.ent_job_id.config(state="normal")
         self.ent_job_id.delete(0, "end")
@@ -293,7 +292,7 @@ class MainWindow(tk.Tk):
         if self.job_tree.selection():
             self.job_tree.selection_remove(self.job_tree.selection())
 
-    def _read_job_from_form(self):
+    def _doc_form_vi_tri(self):
         j_id = self.ent_job_id.get().strip()
         title = self.ent_job_title.get().strip()
         dept = self.ent_job_dept.get().strip()
@@ -333,19 +332,19 @@ class MainWindow(tk.Tk):
             requirements=requirements,
         )
 
-    def on_btn_job_add(self):
+    def khi_them_vi_tri(self):
         if self.selected_job_id:
             messagebox.showwarning(
                 "Cảnh báo",
                 "Đang chọn một vị trí có sẵn.\nHãy bấm 'Làm mới form' trước khi thêm vị trí mới.")
             return
         try:
-            job = self._read_job_from_form()
-            self.recruitment_mgr.create_job(job)
+            job = self._doc_form_vi_tri()
+            self.recruitment_mgr.them_vi_tri(job)
             messagebox.showinfo("Thành công", f"Đã thêm vị trí '{job.title}' thành công.")
-            self.clear_job_form()
-            self.refresh_job_list()
-            self.tab_candidates.refresh_positions()
+            self.lam_moi_form_vi_tri()
+            self.lam_moi_ds_vi_tri()
+            self.tab_candidates.cap_nhat_ds_vi_tri()
         except PermissionError as e:
             messagebox.showerror("Không có quyền", str(e))
         except (ValueError, TypeError) as e:
@@ -353,21 +352,21 @@ class MainWindow(tk.Tk):
         except Exception as e:
             messagebox.showerror("Lỗi hệ thống", f"Không thể thêm vị trí: {e}")
 
-    def on_btn_job_update(self):
+    def khi_sua_vi_tri(self):
         if not self.selected_job_id:
             messagebox.showwarning("Cảnh báo", "Vui lòng chọn một vị trí để cập nhật.")
             return
         try:
             self.ent_job_id.config(state="normal")
             try:
-                job = self._read_job_from_form()
+                job = self._doc_form_vi_tri()
             finally:
                 self.ent_job_id.config(state="disabled")
 
-            self.recruitment_mgr.update_job(job)
+            self.recruitment_mgr.sua_vi_tri(job)
             messagebox.showinfo("Thành công", f"Đã cập nhật vị trí '{job.title}' thành công.")
-            self.refresh_job_list()
-            self.tab_candidates.refresh_positions()
+            self.lam_moi_ds_vi_tri()
+            self.tab_candidates.cap_nhat_ds_vi_tri()
         except PermissionError as e:
             messagebox.showerror("Không có quyền", str(e))
         except (ValueError, TypeError) as e:
@@ -375,7 +374,7 @@ class MainWindow(tk.Tk):
         except Exception as e:
             messagebox.showerror("Lỗi hệ thống", f"Không thể cập nhật: {e}")
 
-    def on_btn_job_delete(self):
+    def khi_xoa_vi_tri(self):
         if not self.selected_job_id:
             messagebox.showwarning("Cảnh báo", "Vui lòng chọn một vị trí để xóa.")
             return
@@ -383,11 +382,11 @@ class MainWindow(tk.Tk):
         if not messagebox.askyesno("Xác nhận", f"Bạn có chắc muốn xóa vị trí '{job_id}'?"):
             return
         try:
-            self.recruitment_mgr.delete_job(job_id, current_user=self.current_user)
+            self.recruitment_mgr.xoa_vi_tri(job_id, current_user=self.current_user)
             messagebox.showinfo("Thành công", f"Đã xóa vị trí '{job_id}'.")
-            self.clear_job_form()
-            self.refresh_job_list()
-            self.tab_candidates.refresh_positions()
+            self.lam_moi_form_vi_tri()
+            self.lam_moi_ds_vi_tri()
+            self.tab_candidates.cap_nhat_ds_vi_tri()
         except PermissionError as e:
             messagebox.showerror("Không có quyền", str(e))
         except ValueError as e:
@@ -395,8 +394,8 @@ class MainWindow(tk.Tk):
         except Exception as e:
             messagebox.showerror("Lỗi hệ thống", f"Không thể xóa: {e}")
 
-    # ------------------------------------------------------------------ tab lịch phỏng vấn
-    def _build_interview_tab(self):
+    # Tab lich phong van
+    def _tao_tab_pv(self):
         parent = self.tab_interviews
 
         form = tk.LabelFrame(
@@ -460,11 +459,11 @@ class MainWindow(tk.Tk):
 
         btn_box = tk.Frame(form, bg=BG_CARD)
         btn_box.grid(row=5, column=0, columnspan=4, sticky="w", pady=(8, 0))
-        ttk.Button(btn_box, text="Lưu lịch", style="Primary.TButton", command=self.save_interview).pack(
+        ttk.Button(btn_box, text="Lưu lịch", style="Primary.TButton", command=self.luu_lich_pv).pack(
             side="left", padx=(0, 6))
-        ttk.Button(btn_box, text="Làm mới form", command=self.clear_interview_form).pack(side="left", padx=4)
+        ttk.Button(btn_box, text="Làm mới form", command=self.lam_moi_form_pv).pack(side="left", padx=4)
         self.btn_interview_delete = ttk.Button(
-            btn_box, text="Xóa lịch", style="Danger.TButton", command=self.delete_interview
+            btn_box, text="Xóa lịch", style="Danger.TButton", command=self.xoa_lich_pv
         )
         self.btn_interview_delete.pack(side="left", padx=4)
         if not self.can_edit:
@@ -496,22 +495,22 @@ class MainWindow(tk.Tk):
         scroll.grid(row=0, column=1, sticky="ns")
         table_frame.grid_rowconfigure(0, weight=1)
         table_frame.grid_columnconfigure(0, weight=1)
-        self.interview_tree.bind("<<TreeviewSelect>>", self.on_interview_select)
-        self.refresh_interview_list()
+        self.interview_tree.bind("<<TreeviewSelect>>", self.khi_chon_pv)
+        self.lam_moi_ds_pv()
 
-    def refresh_interview_list(self):
+    def lam_moi_ds_pv(self):
         candidate_options = [
             f"{candidate.person_id} - {candidate.full_name}"
-            for candidate in self.recruitment_mgr.get_candidates()
+            for candidate in self.recruitment_mgr.lay_ds_uv()
         ]
         self.cbo_interview_candidate["values"] = candidate_options
 
         self.interview_tree.delete(*self.interview_tree.get_children())
         candidates = {
             candidate.person_id: candidate.full_name
-            for candidate in self.recruitment_mgr.get_candidates()
+            for candidate in self.recruitment_mgr.lay_ds_uv()
         }
-        for item in self.recruitment_mgr.get_interviews():
+        for item in self.recruitment_mgr.lay_lich_pv():
             self.interview_tree.insert("", "end", iid=item.interview_id, values=(
                 item.interview_id,
                 candidates.get(item.candidate_id, item.candidate_id),
@@ -522,7 +521,7 @@ class MainWindow(tk.Tk):
                 "" if item.score is None else item.score,
             ))
 
-    def clear_interview_form(self):
+    def lam_moi_form_pv(self):
         today = datetime.today().date()
         self._editing_interview_date = None
         self.ent_interview_id.config(state="normal")
@@ -540,15 +539,15 @@ class MainWindow(tk.Tk):
         if self.interview_tree.selection():
             self.interview_tree.selection_remove(self.interview_tree.selection())
 
-    def on_interview_select(self, event):
+    def khi_chon_pv(self, event):
         selected = self.interview_tree.selection()
         if not selected:
             return
-        item = next((row for row in self.recruitment_mgr.get_interviews()
+        item = next((row for row in self.recruitment_mgr.lay_lich_pv()
                      if row.interview_id == selected[0]), None)
         if item is None:
             return
-        candidate = self.recruitment_mgr.get_candidate_by_id(item.candidate_id)
+        candidate = self.recruitment_mgr.tim_uv_theo_ma(item.candidate_id)
         self.ent_interview_id.config(state="normal")
         self.ent_interview_id.delete(0, "end")
         self.ent_interview_id.insert(0, item.interview_id)
@@ -560,7 +559,7 @@ class MainWindow(tk.Tk):
         item_date = datetime.strptime(date_text, "%d/%m/%Y").date()
         today = datetime.today().date()
         self._editing_interview_date = item_date
-        # Cho phép hiển thị ngày cũ nếu đang mở lại lịch trong quá khứ để chấm điểm
+        # Cho phep hien thi ngay cu neu dang mo lai lich trong qua khu de cham diem
         self.ent_interview_date.config(mindate=min(item_date, today))
         self.ent_interview_date.set_date(item_date)
         self.ent_interview_time.delete(0, "end")
@@ -574,7 +573,7 @@ class MainWindow(tk.Tk):
         self.ent_interview_notes.delete(0, "end")
         self.ent_interview_notes.insert(0, item.notes)
 
-    def save_interview(self):
+    def luu_lich_pv(self):
         try:
             interview_id = self.ent_interview_id.get().strip()
             candidate_text = self.cbo_interview_candidate.get().strip()
@@ -599,17 +598,17 @@ class MainWindow(tk.Tk):
             interview = Interview(
                 interview_id, candidate_id, round_number, starts_at,
                 interviewer, outcome, score, notes)
-            self.recruitment_mgr.save_interview(interview)
+            self.recruitment_mgr.luu_lich_pv(interview)
             messagebox.showinfo("Thành công", "Đã lưu lịch phỏng vấn.")
-            self.clear_interview_form()
-            self.refresh_interview_list()
-            self.tab_candidates.refresh_all()
+            self.lam_moi_form_pv()
+            self.lam_moi_ds_pv()
+            self.tab_candidates.lam_moi()
         except (PermissionError, ValueError, TypeError) as error:
             messagebox.showerror("Lỗi dữ liệu", str(error))
         except Exception as error:
             messagebox.showerror("Lỗi hệ thống", f"Không thể lưu lịch phỏng vấn: {error}")
 
-    def delete_interview(self):
+    def xoa_lich_pv(self):
         interview_id = self.ent_interview_id.get().strip()
         if not interview_id:
             messagebox.showwarning("Cảnh báo", "Vui lòng chọn một lịch để xóa.")
@@ -617,19 +616,18 @@ class MainWindow(tk.Tk):
         if not messagebox.askyesno("Xác nhận", f"Xóa lịch phỏng vấn '{interview_id}'?"):
             return
         try:
-            self.recruitment_mgr.delete_interview(interview_id)
+            self.recruitment_mgr.xoa_lich_pv(interview_id)
             messagebox.showinfo("Thành công", "Đã xóa lịch phỏng vấn.")
-            self.clear_interview_form()
-            self.refresh_interview_list()
-            self.tab_candidates.refresh_all()
+            self.lam_moi_form_pv()
+            self.lam_moi_ds_pv()
+            self.tab_candidates.lam_moi()
         except (PermissionError, ValueError) as error:
             messagebox.showerror("Không thể xóa", str(error))
 
-    # ------------------------------------------------------------------ tab thống kê
-    def _build_stats_tab(self):
+    # Tab thong ke
+    def _tao_tab_thong_ke(self):
         parent = self.tab_stats
 
-        # Thanh tiêu đề & nút làm mới
         header = tk.Frame(parent, bg=BG_MAIN)
         header.pack(fill="x", padx=10, pady=(10, 4))
         self.lbl_stats_summary = tk.Label(
@@ -637,9 +635,8 @@ class MainWindow(tk.Tk):
             font=("Segoe UI", 10, "bold"), bg=BG_MAIN, fg=TEXT_MAIN,
         )
         self.lbl_stats_summary.pack(side="left")
-        ttk.Button(header, text="Làm mới thống kê", command=self.refresh_statistics_tab).pack(side="right")
+        ttk.Button(header, text="Làm mới thống kê", command=self.lam_moi_thong_ke).pack(side="right")
 
-        # Khung nội dung chia 2 cột: Phễu bên trái, Nguồn ứng viên bên phải
         content = tk.Frame(parent, bg=BG_MAIN)
         content.pack(fill="both", expand=True, padx=10, pady=(4, 10))
 
@@ -652,7 +649,7 @@ class MainWindow(tk.Tk):
         funnel_box.grid_columnconfigure(0, weight=1)
 
         self.funnel_canvas = FunnelCanvas(
-            funnel_box, on_stage_click=self.show_funnel_stage_detail, height=340
+            funnel_box, on_stage_click=self.hien_chi_tiet_pheu, height=340
         )
         self.funnel_canvas.grid(row=0, column=0, sticky="nsew")
 
@@ -684,12 +681,12 @@ class MainWindow(tk.Tk):
         self.source_tree.grid(row=0, column=0, sticky="nsew")
         scroll_src.grid(row=0, column=1, sticky="ns")
 
-        self.refresh_statistics_tab()
+        self.lam_moi_thong_ke()
 
-    def _build_funnel_stats(self):
-        candidates = self.recruitment_mgr.get_candidates()
+    def _tao_so_lieu_pheu(self):
+        candidates = self.recruitment_mgr.lay_ds_uv()
         total = len(candidates)
-        pipeline = self.recruitment_mgr.get_pipeline_statistics()
+        pipeline = self.recruitment_mgr.thong_ke_pheu()
         stages = [
             {
                 "name": name,
@@ -708,9 +705,9 @@ class MainWindow(tk.Tk):
             "hire_rate": round(hired * 100 / total, 1) if total else 0.0,
         }
 
-    def _get_candidates_in_stage(self, stage_name):
-        candidates = self.recruitment_mgr.get_candidates()
-        interviews = self.recruitment_mgr.get_interviews()
+    def _lay_uv_theo_vong(self, stage_name):
+        candidates = self.recruitment_mgr.lay_ds_uv()
+        interviews = self.recruitment_mgr.lay_lich_pv()
         round_one = {x.candidate_id for x in interviews if x.round_number == 1}
         round_two = {x.candidate_id for x in interviews if x.round_number == 2}
 
@@ -738,15 +735,15 @@ class MainWindow(tk.Tk):
             return [c for c in candidates if c.status == Candidate.STATUS_LOAI]
         return []
 
-    def show_funnel_stage_detail(self, stage_name):
-        """Mở cửa sổ xem danh sách ứng viên nằm trong ô phễu vừa bấm."""
-        candidates = self._get_candidates_in_stage(stage_name)
+    def hien_chi_tiet_pheu(self, stage_name):
+        """Mo cua so xem danh sach ung vien nam trong o pheu vua bam."""
+        candidates = self._lay_uv_theo_vong(stage_name)
 
         popup = tk.Toplevel(self)
         popup.title(f"Chi tiết phễu - {stage_name}")
         popup.configure(bg=BG_MAIN)
         popup.transient(self)
-        set_app_icon(popup)
+        dat_icon(popup)
 
         popup_w = min(920, self.winfo_screenwidth() - 40)
         popup_h = min(450, self.winfo_screenheight() - 100)
@@ -800,21 +797,21 @@ class MainWindow(tk.Tk):
         popup.detail_tree = tree
         return popup
 
-    def refresh_statistics_tab(self):
-        stats = self._build_funnel_stats()
-        self.funnel_canvas.set_statistics(stats)
+    def lam_moi_thong_ke(self):
+        stats = self._tao_so_lieu_pheu()
+        self.funnel_canvas.dat_so_lieu(stats)
         self.lbl_stats_summary.config(
             text=f"Tổng hồ sơ: {stats['total']}  |  Đạt/Offer: {stats['hired_cont']} ({stats['hire_rate']}%)  |  Đã loại: {stats['rejected_cont']}"
         )
 
         self.source_tree.delete(*self.source_tree.get_children())
-        for source, values in self.recruitment_mgr.get_source_statistics().items():
+        for source, values in self.recruitment_mgr.thong_ke_nguon().items():
             self.source_tree.insert("", "end", values=(
                 source, values["total"], values["passed"], f"{values['rate']}%"
             ))
 
-    # ------------------------------------------------------------------ tab crawl
-    def _build_crawler_tab(self):
+    # Tab crawl tin IT
+    def _tao_tab_crawl(self):
         parent = self.tab_crawler
 
         ctrl_frame = tk.LabelFrame(
@@ -829,7 +826,7 @@ class MainWindow(tk.Tk):
         self.ent_crawl_kw = ttk.Entry(ctrl_frame, width=20)
         self.ent_crawl_kw.grid(row=0, column=1, sticky="w", padx=6, pady=4)
         self.ent_crawl_kw.insert(0, "python")
-        self.ent_crawl_kw.bind("<Return>", lambda e: self.do_crawl_jobs())
+        self.ent_crawl_kw.bind("<Return>", lambda e: self.bat_dau_crawl())
 
         tk.Label(ctrl_frame, text="Nguồn API:", font=FONT_BOLD,
                  bg=BG_CARD, fg=TEXT_MAIN).grid(row=0, column=2, sticky="w", padx=(10, 0), pady=4)
@@ -838,7 +835,7 @@ class MainWindow(tk.Tk):
         self.ent_crawl_url.insert(0, self.job_crawler.API_URL)
 
         self.btn_crawl = ttk.Button(
-            ctrl_frame, text="Bắt đầu Crawl", style="Primary.TButton", command=self.do_crawl_jobs
+            ctrl_frame, text="Bắt đầu Crawl", style="Primary.TButton", command=self.bat_dau_crawl
         )
         self.btn_crawl.grid(row=0, column=4, padx=8, pady=4)
 
@@ -880,19 +877,19 @@ class MainWindow(tk.Tk):
         res_frame.grid_rowconfigure(0, weight=1)
         res_frame.grid_columnconfigure(0, weight=1)
 
-        self._load_existing_crawled_jobs()
+        self._nap_tin_cu()
 
-    def _load_existing_crawled_jobs(self):
+    def _nap_tin_cu(self):
         try:
-            saved = self.job_crawler.load_saved_crawled_jobs()
+            saved = self.job_crawler.doc_tin()
         except (ValueError, OSError) as e:
             self.lbl_crawl_status.config(text=f"Không đọc được dữ liệu đã lưu: {e}", fg="#DC2626")
             return
         if saved:
-            self._display_crawled_jobs(saved)
+            self._hien_tin_crawl(saved)
             self.lbl_crawl_status.config(text=f"Đã nạp {len(saved)} tin đã lưu từ lần crawl trước.")
 
-    def _display_crawled_jobs(self, jobs):
+    def _hien_tin_crawl(self, jobs):
         self.crawl_tree.delete(*self.crawl_tree.get_children())
         for j in jobs:
             self.crawl_tree.insert("", "end", values=(
@@ -904,7 +901,7 @@ class MainWindow(tk.Tk):
                 j.get("url", "--"),
             ))
 
-    def do_crawl_jobs(self):
+    def bat_dau_crawl(self):
         if str(self.btn_crawl.cget("state")) == "disabled":
             return
         kw = self.ent_crawl_kw.get().strip() or "python"
@@ -916,34 +913,34 @@ class MainWindow(tk.Tk):
         self.btn_crawl.config(state="disabled")
         self.lbl_crawl_status.config(text="Đang tải dữ liệu...", fg="#D97706")
 
-        def worker():
+        def luong_tai_tin():
             try:
-                result = self.job_crawler.fetch_jobs(keyword=kw, source_url=url)
+                result = self.job_crawler.lay_tin_it(keyword=kw, source_url=url)
                 self._crawl_queue.put(result)
             except Exception as ex:
                 self._crawl_queue.put((False, [], f"Lỗi không xác định: {ex}"))
 
-        threading.Thread(target=worker, daemon=True).start()
-        self.after(100, self._poll_crawl_queue)
+        threading.Thread(target=luong_tai_tin, daemon=True).start()
+        self.after(100, self._kt_hang_doi_crawl)
 
-    def _poll_crawl_queue(self):
+    def _kt_hang_doi_crawl(self):
         try:
             success, jobs, message = self._crawl_queue.get_nowait()
         except queue.Empty:
-            self.after(100, self._poll_crawl_queue)
+            self.after(100, self._kt_hang_doi_crawl)
             return
 
         self.btn_crawl.config(state="normal")
         if success:
-            self._display_crawled_jobs(jobs)
+            self._hien_tin_crawl(jobs)
             self.lbl_crawl_status.config(text=message, fg="#16A34A")
             messagebox.showinfo("Thu thập hoàn tất", message)
         else:
             self.lbl_crawl_status.config(text=message, fg="#DC2626")
             messagebox.showwarning("Cảnh báo mạng", message)
 
-    # ------------------------------------------------------------------ chung
-    def _build_status_bar(self):
+    # Thanh trang thai va dang xuat
+    def _tao_thanh_trang_thai(self):
         status_text = (f"Sẵn sàng | User: {self.current_user.username} | "
                        f"Role: {self.current_user.role} | Version 1.0.0")
         self.lbl_statusbar = tk.Label(
@@ -960,16 +957,16 @@ class MainWindow(tk.Tk):
         )
         self.lbl_statusbar.pack(side="bottom", fill="x")
 
-    def on_candidate_data_changed(self):
-        # Đồng bộ lại tab Lịch phỏng vấn và tab Thống kê khi danh sách ứng viên thay đổi
+    def khi_uv_thay_doi(self):
+        # Dong bo lai tab Lich phong van va tab Thong ke khi danh sach ung vien thay doi
         if hasattr(self, "interview_tree"):
-            self.refresh_interview_list()
+            self.lam_moi_ds_pv()
         if hasattr(self, "funnel_canvas") and hasattr(self, "source_tree"):
-            self.refresh_statistics_tab()
+            self.lam_moi_thong_ke()
 
-    def do_logout(self):
+    def xu_ly_dang_xuat(self):
         if not messagebox.askyesno("Đăng xuất", "Bạn có chắc chắn muốn đăng xuất khỏi hệ thống?"):
             return
-        self.auth_service.logout()
+        self.auth_service.dang_xuat()
         self.destroy()
         self.on_logout()

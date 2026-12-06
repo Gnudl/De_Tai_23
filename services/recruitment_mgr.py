@@ -21,6 +21,7 @@ class RecruitmentManager:
         "Họ tên",
         "Email",
         "Số điện thoại",
+        "CCCD",
         "Vị trí",
         "Kinh nghiệm",
         "Trạng thái",
@@ -94,10 +95,12 @@ class RecruitmentManager:
             raise ValueError("Vị trí ứng tuyển không tồn tại hoặc không còn tuyển.")
 
         candidates = self.get_candidates()
-        # Kiểm tra trùng ID
+        # Kiểm tra trùng ID và trùng CCCD
         for existing in candidates:
             if existing.person_id.lower() == candidate.person_id.lower():
                 raise ValueError(f"Mã ứng viên '{candidate.person_id}' đã tồn tại trong hệ thống. Không thể thêm trùng.")
+            if candidate.cccd and existing.cccd == candidate.cccd:
+                raise ValueError(f"Số CCCD '{candidate.cccd}' đã tồn tại ở ứng viên [{existing.person_id}].")
 
         candidates.append(candidate)
         self._save_candidates(candidates)
@@ -113,6 +116,10 @@ class RecruitmentManager:
             raise ValueError("Vị trí ứng tuyển không tồn tại.")
 
         candidates = self.get_candidates()
+        if candidate.cccd:
+            for existing in candidates:
+                if existing.person_id.lower() != candidate.person_id.lower() and existing.cccd == candidate.cccd:
+                    raise ValueError(f"Số CCCD '{candidate.cccd}' đã tồn tại ở ứng viên [{existing.person_id}].")
         found = False
         for i, existing in enumerate(candidates):
             if existing.person_id.lower() == candidate.person_id.lower():
@@ -158,8 +165,8 @@ class RecruitmentManager:
         term = str(keyword).strip().lower()
         results = []
         for c in source:
-            # Khớp tên hoặc số điện thoại
-            if term in c.full_name.lower() or term in c.phone:
+            # Khớp tên, số điện thoại hoặc số CCCD
+            if term in c.full_name.lower() or term in c.phone or term in c.cccd:
                 results.append(c)
         return results
 
@@ -420,6 +427,7 @@ class RecruitmentManager:
                     c.full_name,
                     c.email,
                     c.phone,
+                    c.cccd,
                     c.position_id,
                     c.experience_years,
                     c.status,

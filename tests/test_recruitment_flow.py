@@ -178,6 +178,31 @@ class RecruitmentFlowTests(unittest.TestCase):
         loaded = Candidate.from_dict(data)
         self.assertNotIn("join_date", loaded.to_dict())
 
+    def test_22_cccd_validation_and_duplicate_check(self):
+        # CCCD chuẩn VN hợp lệ (001=Hà Nội, 0=Nam thế kỷ 20, 98=1998)
+        c1 = Candidate("C10", "Nguyễn An", "an10@example.com", "0912345678", "PY", cccd="001098012345")
+        self.manager.create_candidate(c1)
+        self.assertEqual(len(self.manager.search_candidates("001098012345")), 1)
+
+        # Trùng CCCD -> báo lỗi
+        c_dup = Candidate("C11", "Trần Bình", "binh11@example.com", "0987654321", "PY", cccd="001098012345")
+        with self.assertRaises(ValueError):
+            self.manager.create_candidate(c_dup)
+
+        # Sai độ dài (11 số), chứa chữ, mã tỉnh không tồn tại (003, 099), mã thế kỷ sai (5), năm sinh tương lai (2099)
+        invalid_cccds = [
+            "00109801234",
+            "0010980123456",
+            "00109801234a",
+            "003098012345",
+            "099098012345",
+            "079598012345",
+            "079299012345",
+        ]
+        for bad_cccd in invalid_cccds:
+            with self.subTest(cccd=bad_cccd), self.assertRaises(ValueError):
+                Candidate("C12", "Test", "t@example.com", "0912345678", "PY", cccd=bad_cccd)
+
 
 if __name__ == "__main__":
     unittest.main()

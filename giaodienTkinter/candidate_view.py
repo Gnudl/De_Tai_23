@@ -80,44 +80,49 @@ class CandidateView(tk.Frame):
         self.ent_email = ttk.Entry(f, width=20)
         self.ent_email.grid(row=0, column=5, sticky="ew", padx=(6, 0), **pad)
 
-        # Hàng 1: Số ĐT | Vị trí | Kinh nghiệm
+        # Hàng 1: Số ĐT | Số CCCD | Vị trí
         tk.Label(f, text="Số ĐT:*", font=FONT_BOLD, bg=BG_CARD, fg=TEXT_MAIN).grid(
             row=1, column=0, sticky="w", **pad)
         self.ent_phone = ttk.Entry(f, width=16)
         self.ent_phone.grid(row=1, column=1, sticky="ew", padx=(6, 12), **pad)
 
-        tk.Label(f, text="Vị trí:*", font=FONT_BOLD, bg=BG_CARD, fg=TEXT_MAIN).grid(
+        tk.Label(f, text="Số CCCD:*", font=FONT_BOLD, bg=BG_CARD, fg=TEXT_MAIN).grid(
             row=1, column=2, sticky="w", **pad)
-        self.cbo_position = ttk.Combobox(f, width=18, state="readonly")
-        self.cbo_position.grid(row=1, column=3, sticky="ew", padx=(6, 12), **pad)
+        self.ent_cccd = ttk.Entry(f, width=18)
+        self.ent_cccd.grid(row=1, column=3, sticky="ew", padx=(6, 12), **pad)
 
-        tk.Label(f, text="Kinh nghiệm:", font=FONT_BOLD, bg=BG_CARD, fg=TEXT_MAIN).grid(
+        tk.Label(f, text="Vị trí:*", font=FONT_BOLD, bg=BG_CARD, fg=TEXT_MAIN).grid(
             row=1, column=4, sticky="w", **pad)
-        self.ent_exp = ttk.Entry(f, width=20)
-        self.ent_exp.grid(row=1, column=5, sticky="ew", padx=(6, 0), **pad)
+        self.cbo_position = ttk.Combobox(f, width=18, state="readonly")
+        self.cbo_position.grid(row=1, column=5, sticky="ew", padx=(6, 0), **pad)
 
-        # Hàng 2: Vòng/Trạng thái | Điểm PV | Nguồn ứng viên
-        tk.Label(f, text="Vòng/Trạng thái:", font=FONT_BOLD, bg=BG_CARD, fg=TEXT_MAIN).grid(
+        # Hàng 2: Kinh nghiệm | Vòng/Trạng thái | Điểm PV
+        tk.Label(f, text="Kinh nghiệm:", font=FONT_BOLD, bg=BG_CARD, fg=TEXT_MAIN).grid(
             row=2, column=0, sticky="w", **pad)
-        self.cbo_status = ttk.Combobox(f, values=Candidate.VALID_STATUSES, width=14, state="readonly")
-        self.cbo_status.grid(row=2, column=1, sticky="ew", padx=(6, 12), **pad)
+        self.ent_exp = ttk.Entry(f, width=16)
+        self.ent_exp.grid(row=2, column=1, sticky="ew", padx=(6, 12), **pad)
+
+        tk.Label(f, text="Vòng/Trạng thái:", font=FONT_BOLD, bg=BG_CARD, fg=TEXT_MAIN).grid(
+            row=2, column=2, sticky="w", **pad)
+        self.cbo_status = ttk.Combobox(f, values=Candidate.VALID_STATUSES, width=18, state="readonly")
+        self.cbo_status.grid(row=2, column=3, sticky="ew", padx=(6, 12), **pad)
         self.cbo_status.set(Candidate.STATUS_NOP_HO_SO)
 
         tk.Label(f, text="Điểm PV:", font=FONT_BOLD, bg=BG_CARD, fg=TEXT_MAIN).grid(
-            row=2, column=2, sticky="w", **pad)
+            row=2, column=4, sticky="w", **pad)
         self.ent_score = ttk.Entry(f, width=18)
-        self.ent_score.grid(row=2, column=3, sticky="ew", padx=(6, 12), **pad)
+        self.ent_score.grid(row=2, column=5, sticky="ew", padx=(6, 0), **pad)
         self.ent_score.insert(0, "0")
 
+        # Hàng 3: Nguồn ứng viên (trái) + Nút tác vụ (phải)
         tk.Label(f, text="Nguồn ứng viên:", font=FONT_BOLD, bg=BG_CARD, fg=TEXT_MAIN).grid(
-            row=2, column=4, sticky="w", **pad)
-        self.cbo_source = ttk.Combobox(f, values=SOURCE_OPTIONS, width=18)
-        self.cbo_source.grid(row=2, column=5, sticky="ew", padx=(6, 0), **pad)
+            row=3, column=0, sticky="w", pady=(8, 0))
+        self.cbo_source = ttk.Combobox(f, values=SOURCE_OPTIONS, width=16)
+        self.cbo_source.grid(row=3, column=1, sticky="ew", padx=(6, 12), pady=(8, 0))
         self.cbo_source.set("Khác")
 
-        # Hàng 3: Nút tác vụ
         btn_box = tk.Frame(f, bg=BG_CARD)
-        btn_box.grid(row=3, column=0, columnspan=6, sticky="ew", pady=(8, 0))
+        btn_box.grid(row=3, column=2, columnspan=4, sticky="w", pady=(8, 0))
         self.btn_add = ttk.Button(btn_box, text="Thêm", style="Primary.TButton", command=self.on_btn_add_click)
         self.btn_add.pack(side="left", padx=(0, 6))
         self.btn_update = ttk.Button(btn_box, text="Cập nhật", command=self.on_btn_update_click)
@@ -165,11 +170,12 @@ class CandidateView(tk.Frame):
         self.lbl_count.pack(side="right", padx=(8, 8))
 
         # Bảng dữ liệu Treeview
-        columns = ("id", "name", "email", "phone", "position", "exp", "score", "status")
+        columns = ("id", "name", "cccd", "email", "phone", "position", "exp", "score", "status")
         self.tree = ttk.Treeview(f, columns=columns, show="headings", height=11, selectmode="browse")
 
         self.tree.heading("id", text="Mã ID")
         self.tree.heading("name", text="Họ và tên")
+        self.tree.heading("cccd", text="Số CCCD")
         self.tree.heading("email", text="Email")
         self.tree.heading("phone", text="Số điện thoại")
         self.tree.heading("position", text="Vị trí")
@@ -177,14 +183,15 @@ class CandidateView(tk.Frame):
         self.tree.heading("score", text="Điểm PV")
         self.tree.heading("status", text="Trạng thái / Vòng")
 
-        self.tree.column("id", width=70, anchor="center")
-        self.tree.column("name", width=160, anchor="w")
-        self.tree.column("email", width=180, anchor="w")
-        self.tree.column("phone", width=105, anchor="center")
-        self.tree.column("position", width=95, anchor="center")
-        self.tree.column("exp", width=90, anchor="center")
-        self.tree.column("score", width=75, anchor="center")
-        self.tree.column("status", width=135, anchor="center")
+        self.tree.column("id", width=65, anchor="center")
+        self.tree.column("name", width=150, anchor="w")
+        self.tree.column("cccd", width=110, anchor="center")
+        self.tree.column("email", width=165, anchor="w")
+        self.tree.column("phone", width=100, anchor="center")
+        self.tree.column("position", width=85, anchor="center")
+        self.tree.column("exp", width=85, anchor="center")
+        self.tree.column("score", width=70, anchor="center")
+        self.tree.column("status", width=130, anchor="center")
 
         self.tree.tag_configure("tag_offer", background="#DCFCE7", foreground="#166534")
         self.tree.tag_configure("tag_loai", background="#FEE2E2", foreground="#991B1B")
@@ -225,6 +232,7 @@ class CandidateView(tk.Frame):
             self.tree.insert("", "end", iid=c.person_id, values=(
                 c.person_id,
                 c.full_name,
+                c.cccd,
                 c.email,
                 c.phone,
                 c.position_id,
@@ -288,6 +296,9 @@ class CandidateView(tk.Frame):
         self.ent_phone.delete(0, "end")
         self.ent_phone.insert(0, candidate.phone)
 
+        self.ent_cccd.delete(0, "end")
+        self.ent_cccd.insert(0, candidate.cccd)
+
         self.cbo_position.set(candidate.position_id)
 
         self.ent_exp.delete(0, "end")
@@ -308,6 +319,7 @@ class CandidateView(tk.Frame):
         self.ent_name.delete(0, "end")
         self.ent_email.delete(0, "end")
         self.ent_phone.delete(0, "end")
+        self.ent_cccd.delete(0, "end")
         self.ent_exp.delete(0, "end")
         self.ent_score.delete(0, "end")
         self.ent_score.insert(0, "0")
@@ -324,6 +336,7 @@ class CandidateView(tk.Frame):
         name = self.ent_name.get().strip()
         email = self.ent_email.get().strip()
         phone = self.ent_phone.get().strip()
+        cccd = self.ent_cccd.get().strip()
         pos = self.cbo_position.get().strip()
         exp_str = self.ent_exp.get().strip() or "0"
         score_str = self.ent_score.get().strip() or "0"
@@ -334,6 +347,8 @@ class CandidateView(tk.Frame):
             raise ValueError("Vui lòng nhập Mã ứng viên.")
         if not name:
             raise ValueError("Vui lòng nhập Họ và tên ứng viên.")
+        if not cccd:
+            raise ValueError("Vui lòng nhập Số CCCD.")
         if not pos:
             raise ValueError("Vui lòng chọn Vị trí ứng tuyển.")
 
@@ -357,6 +372,7 @@ class CandidateView(tk.Frame):
             status=status,
             interview_score=score,
             source=source,
+            cccd=cccd,
         )
 
     # ------------------------------------------------------------------ thao tác

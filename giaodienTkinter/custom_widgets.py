@@ -171,12 +171,14 @@ class CandidateCard(tk.Frame):  # chi tiết ứng viên
 
         # Bố cục 3 cột ngang gọn gàng để tiết kiệm chiều cao cho bảng danh sách
         self.lbl_id = self._add_field(3, 0, "Mã ID:")
-        self.lbl_email = self._add_field(3, 2, "Email:")
+        self.lbl_cccd = self._add_field(3, 2, "Số CCCD:")
         self.lbl_phone = self._add_field(3, 4, "Điện thoại:")
 
-        self.lbl_experience = self._add_field(4, 0, "Kinh nghiệm:")
-        self.lbl_source = self._add_field(4, 2, "Nguồn:")
+        self.lbl_email = self._add_field(4, 0, "Email:")
+        self.lbl_experience = self._add_field(4, 2, "Kinh nghiệm:")
         self.lbl_score = self._add_field(4, 4, "Điểm PV:", ("Segoe UI", 10, "bold"))
+
+        self.lbl_source = self._add_field(5, 0, "Nguồn:")
 
         for col in (1, 3, 5):
             self.card_frame.columnconfigure(col, weight=1)
@@ -189,6 +191,7 @@ class CandidateCard(tk.Frame):  # chi tiết ứng viên
         self.lbl_name.config(text=candidate.full_name, fg=self.NAME_COLOR)
         self.lbl_position.config(text=f"Vị trí ứng tuyển: {candidate.position_id}")
         self.lbl_id.config(text=candidate.person_id)
+        self.lbl_cccd.config(text=candidate.cccd or "--")
         self.lbl_email.config(text=candidate.email)
         self.lbl_phone.config(text=candidate.phone)
         self.lbl_experience.config(text=f"{candidate.experience_years:g} năm")
@@ -206,6 +209,7 @@ class CandidateCard(tk.Frame):  # chi tiết ứng viên
         self.lbl_name.config(text="Chưa chọn ứng viên", fg=TEXT_SUB)
         self.lbl_position.config(text="Bấm vào một dòng trong danh sách để xem chi tiết")
         self.lbl_id.config(text="--")
+        self.lbl_cccd.config(text="--")
         self.lbl_email.config(text="--")
         self.lbl_phone.config(text="--")
         self.lbl_experience.config(text="--")

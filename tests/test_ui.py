@@ -30,7 +30,8 @@ class UITests(unittest.TestCase):
                                requirements="Python, SQL")
         self.manager.create_job(self.job)
         self.candidate = Candidate("C01", "Nguyễn Văn An", "an@example.com", "0912345678",
-                                   "DEV_PY", 2, Candidate.STATUS_DAT_OFFER, 90, source="Giới thiệu")
+                                   "DEV_PY", 2, Candidate.STATUS_DAT_OFFER, 90,
+                                   source="Giới thiệu", cccd="001098012345")
         self.manager.create_candidate(self.candidate)
 
     def tearDown(self):
@@ -92,6 +93,7 @@ class UITests(unittest.TestCase):
 
         card.update_candidate(self.candidate)
         self.assertEqual(card.lbl_name.cget("text"), "Nguyễn Văn An")
+        self.assertEqual(card.lbl_cccd.cget("text"), "001098012345")
         self.assertEqual(card.lbl_status.cget("text"), Candidate.STATUS_DAT_OFFER)
 
         card.clear()

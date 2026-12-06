@@ -1,5 +1,22 @@
-from models.person import Person
+from datetime import datetime
 import math
+import re
+
+from models.person import Person
+
+# Regex 12 chữ số cho số Căn cước công dân Việt Nam
+CCCD_REGEX = re.compile(r"^\d{12}$")
+
+# 63 mã tỉnh/thành phố hợp lệ theo chuẩn CCCD Việt Nam (001 - 096)
+VALID_PROVINCE_CODES = {
+    "001", "002", "004", "006", "008", "010", "011", "012", "014", "015",
+    "017", "019", "020", "022", "024", "025", "026", "027", "030", "031",
+    "033", "034", "035", "036", "037", "038", "040", "042", "044", "045",
+    "046", "048", "049", "051", "052", "054", "056", "058", "060", "062",
+    "064", "066", "067", "068", "070", "072", "074", "075", "077", "079",
+    "080", "082", "083", "084", "086", "087", "089", "091", "092", "093",
+    "094", "095", "096",
+}
 
 
 class Candidate(Person):
@@ -33,6 +50,7 @@ class Candidate(Person):
         status = STATUS_NOP_HO_SO,
         interview_score = 0.0,
         source = "Khác",
+        cccd = "",
     ):
         # Gọi hàm khởi tạo của lớp cha Person
         super().__init__(person_id, full_name, email, phone)
@@ -42,6 +60,7 @@ class Candidate(Person):
         self._status = self.STATUS_NOP_HO_SO
         self._interview_score = 0.0
         self._source = ""
+        self._cccd = ""
 
         # Gán qua setter để kiểm tra ràng buộc nghiệp vụ
         self.position_id = position_id
@@ -49,6 +68,39 @@ class Candidate(Person):
         self.status = status
         self.interview_score = interview_score
         self.source = source
+        self.cccd = cccd
+
+    @property
+    def cccd(self):
+        return self._cccd
+
+    @cccd.setter
+    def cccd(self, value):
+        val = str(value).strip() if value is not None else ""
+        if not val:
+            self._cccd = ""
+            return
+        if not CCCD_REGEX.match(val):
+            raise ValueError(
+                f"Số CCCD không hợp lệ: '{value}'. CCCD Việt Nam phải gồm đúng 12 chữ số."
+            )
+        province_code = val[:3]
+        if province_code not in VALID_PROVINCE_CODES:
+            raise ValueError(
+                f"Mã tỉnh/thành trong CCCD không hợp lệ: '{province_code}'."
+            )
+        century_gender = val[3]
+        if century_gender not in ("0", "1", "2", "3"):
+            raise ValueError(
+                f"Mã thế kỷ/giới tính (chữ số thứ 4) trong CCCD không hợp lệ: '{century_gender}'."
+            )
+        birth_year = (1900 if century_gender in ("0", "1") else 2000) + int(val[4:6])
+        current_year = datetime.now().year
+        if birth_year > current_year:
+            raise ValueError(
+                f"Năm sinh ({birth_year}) trong số CCCD không được lớn hơn năm hiện tại ({current_year})."
+            )
+        self._cccd = val
 
     @property
     def source(self):
@@ -118,6 +170,7 @@ class Candidate(Person):
             "full_name": self._full_name,
             "email": self._email,
             "phone": self._phone,
+            "cccd": self._cccd,
             "position_id": self._position_id,
             "experience_years": self._experience_years,
             "status": self._status,
@@ -148,4 +201,5 @@ class Candidate(Person):
             status=data.get("status", cls.STATUS_NOP_HO_SO),
             interview_score=data.get("interview_score", 0.0),
             source=data.get("source", "Khác"),
+            cccd=data.get("cccd", ""),
         )

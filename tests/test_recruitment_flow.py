@@ -134,12 +134,16 @@ class RecruitmentFlowTests(unittest.TestCase):
         self.manager.luu_lich_pv(Interview("I2", "C1", 2, "2026-10-21 09:00", "B", "Đạt", 90))
         self.assertEqual([count for _, count in self.manager.thong_ke_pheu()], [1, 1, 1, 1, 1])
 
-    def test_16_nhan_vien_duoc_danh_gia_khong_sua_ho_so(self):
+    def test_16_nhan_vien_danh_gia_va_cap_nhat_ho_so(self):
         self.manager.them_uv(self.candidate)
         self.auth.dang_nhap("staff", "staff123")
         self.manager.luu_lich_pv(Interview("I1", "C1", 1, "2026-10-20 09:00", "A", "Đạt", 80))
+        # Staff duoc cap nhat ho so (vd. doi ten) nhung khong duoc xoa
+        self.candidate.full_name = "Nguyễn An Khang"
+        self.manager.sua_uv(self.candidate)
+        self.assertEqual(self.manager.tim_uv_theo_ma("C1").full_name, "Nguyễn An Khang")
         with self.assertRaises(PermissionError):
-            self.manager.sua_uv(self.candidate)
+            self.manager.xoa_uv("C1")
 
     def test_17_khong_xoa_lich_su_pv(self):
         self.manager.them_uv(self.candidate)
@@ -202,6 +206,32 @@ class RecruitmentFlowTests(unittest.TestCase):
         for bad_cccd in invalid_cccds:
             with self.subTest(cccd=bad_cccd), self.assertRaises(ValueError):
                 Candidate("C12", "Test", "t@example.com", "0912345678", "PY", cccd=bad_cccd)
+
+    def test_23_chan_dat_offer_vuot_chi_tieu_khi_them_sua(self):
+        # Vi tri PY co chi tieu 2 (xem setUp)
+        for ma, email, sdt in [("C20", "c20@example.com", "0912345601"), ("C21", "c21@example.com", "0912345602")]:
+            ung_vien = Candidate(ma, "Ứng viên " + ma, email, sdt, "PY", status=Candidate.STATUS_DAT_OFFER)
+            self.manager.them_uv(ung_vien)
+        # Nguoi thu 3 them thang o trang thai Dat/Offer -> bi chan
+        thu_ba = Candidate("C22", "Ứng viên C22", "c22@example.com", "0912345603", "PY",
+                           status=Candidate.STATUS_DAT_OFFER)
+        with self.assertRaises(ValueError):
+            self.manager.them_uv(thu_ba)
+        # Them o trang thai Nop ho so roi sua sang Dat/Offer -> cung bi chan
+        thu_ba.status = Candidate.STATUS_NOP_HO_SO
+        self.manager.them_uv(thu_ba)
+        thu_ba.status = Candidate.STATUS_DAT_OFFER
+        with self.assertRaises(ValueError):
+            self.manager.sua_uv(thu_ba)
+        # Nguoi da Dat/Offer sua thong tin khac van duoc
+        da_offer = self.manager.tim_uv_theo_ma("C20")
+        da_offer.full_name = "Ứng viên C20 đã sửa"
+        self.manager.sua_uv(da_offer)
+
+    def test_24_nhan_vien_khong_duoc_them_ung_vien(self):
+        self.auth.dang_nhap("staff", "staff123")
+        with self.assertRaises(PermissionError):
+            self.manager.them_uv(self.candidate)
 
 
 if __name__ == "__main__":

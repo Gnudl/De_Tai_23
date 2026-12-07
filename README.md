@@ -33,6 +33,27 @@ Giao diện: đăng nhập -> các tab Ứng viên, Vị trí tuyển dụng, L�
 Lịch phỏng vấn dùng DateEntry, ngày hiển thị theo `dd/MM/YYYY`. Thống kê nguồn ứng viên
 và tỷ lệ đạt mở từ nút dưới biểu đồ phễu.
 Tài khoản mặc định chỉ được tạo khi danh sách tài khoản rỗng.
+Nếu xóa thư mục `data/`, lần chạy sau chương trình tự tạo lại thư mục dữ liệu và hai tài khoản mặc định (danh sách ứng viên, vị trí bắt đầu rỗng).
+
+## Tài khoản và mật khẩu
+
+- Mọi vai trò: menu **Hệ thống -> Đổi mật khẩu**, nhập mật khẩu cũ, mật khẩu mới (từ 8 ký tự) và nhập lại.
+- Chỉ Admin: menu **Hệ thống -> Tạo tài khoản** để cấp tài khoản cho nhân viên mới
+  (mã tài khoản, họ tên, email, số điện thoại, tên đăng nhập, mật khẩu, vai trò).
+- Mật khẩu được băm bằng PBKDF2-HMAC-SHA256 kèm salt riêng, không lưu dạng chữ thường.
+
+## Phân quyền
+
+- Admin: thêm, sửa, xóa ứng viên; quản lý vị trí tuyển dụng; xóa lịch phỏng vấn; tạo tài khoản.
+- Staff: xem, tìm kiếm, lọc, cập nhật hồ sơ (sàng lọc CV), lập lịch và chấm phỏng vấn,
+  xem thống kê, xuất CSV, crawl tin; không được thêm hoặc xóa ứng viên.
+- Không thể chọn trạng thái "Đạt/Offer" khi vị trí đã đủ chỉ tiêu.
+
+## Nguồn dữ liệu crawl
+
+Tab Crawl lấy tin từ API công khai của Remotive (https://remotive.com). Dữ liệu thuộc về Remotive,
+chương trình ghi rõ nguồn trên giao diện. Nên gọi ít lần (README của Remotive khuyến nghị tối đa
+vài lần mỗi ngày) và đối chiếu điều khoản trên trang của họ trước khi dùng cho mục đích khác.
 
 ## Đối chiếu yêu cầu đề tài
 

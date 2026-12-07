@@ -8,6 +8,7 @@ from tkcalendar import DateEntry
 from models.candidate import Candidate
 from models.job_position import JobPosition
 from models.interview import Interview
+from giaodienTkinter.account_dialogs import DoiMatKhauDialog, TaoTaiKhoanDialog
 from giaodienTkinter.candidate_view import CandidateView
 from giaodienTkinter.funnel_canvas import FunnelCanvas
 from giaodienTkinter.custom_widgets import (
@@ -59,6 +60,13 @@ class MainWindow(tk.Tk):
         menubar = tk.Menu(self)
 
         menu_system = tk.Menu(menubar, tearoff=0)
+        self.menu_system = menu_system
+        menu_system.add_command(label="Đổi mật khẩu", command=self.mo_doi_mat_khau)
+        menu_system.add_command(label="Tạo tài khoản", command=self.mo_tao_tai_khoan)
+        # Chi Admin duoc tao tai khoan moi
+        if not self.can_edit:
+            menu_system.entryconfig("Tạo tài khoản", state="disabled")
+        menu_system.add_separator()
         menu_system.add_command(label="Đăng xuất", command=self.xu_ly_dang_xuat)
         menu_system.add_separator()
         menu_system.add_command(label="Thoát", command=self.destroy)
@@ -845,6 +853,14 @@ class MainWindow(tk.Tk):
         )
         self.lbl_crawl_status.grid(row=1, column=0, columnspan=5, sticky="w", pady=(6, 0))
 
+        # Ghi ro nguon du lieu theo quy dinh cua nguon API
+        self.lbl_crawl_nguon = tk.Label(
+            ctrl_frame,
+            text="Nguồn dữ liệu: Remotive (https://remotive.com) - tin tuyển dụng lấy từ API công khai của Remotive.",
+            font=FONT_MAIN, bg=BG_CARD, fg="#64748B",
+        )
+        self.lbl_crawl_nguon.grid(row=2, column=0, columnspan=5, sticky="w", pady=(2, 0))
+
         res_frame = tk.LabelFrame(
             parent, text=" DANH SÁCH VIỆC LÀM IT ĐÃ THU THẬP ", font=FONT_BOLD,
             bg=BG_CARD, fg=TEXT_MAIN, padx=10, pady=8, relief="solid", bd=1,
@@ -913,12 +929,16 @@ class MainWindow(tk.Tk):
         self.btn_crawl.config(state="disabled")
         self.lbl_crawl_status.config(text="Đang tải dữ liệu...", fg="#D97706")
 
+        # Luong nen chi giu crawler va hang doi, khong giu cua so Tk
+        crawler = self.job_crawler
+        hang_doi = self._crawl_queue
+
         def luong_tai_tin():
             try:
-                result = self.job_crawler.lay_tin_it(keyword=kw, source_url=url)
-                self._crawl_queue.put(result)
+                result = crawler.lay_tin_it(keyword=kw, source_url=url)
+                hang_doi.put(result)
             except Exception as ex:
-                self._crawl_queue.put((False, [], f"Lỗi không xác định: {ex}"))
+                hang_doi.put((False, [], f"Lỗi không xác định: {ex}"))
 
         threading.Thread(target=luong_tai_tin, daemon=True).start()
         self.after(100, self._kt_hang_doi_crawl)
@@ -963,6 +983,12 @@ class MainWindow(tk.Tk):
             self.lam_moi_ds_pv()
         if hasattr(self, "funnel_canvas") and hasattr(self, "source_tree"):
             self.lam_moi_thong_ke()
+
+    def mo_doi_mat_khau(self):
+        DoiMatKhauDialog(self, self.auth_service)
+
+    def mo_tao_tai_khoan(self):
+        TaoTaiKhoanDialog(self, self.auth_service)
 
     def xu_ly_dang_xuat(self):
         if not messagebox.askyesno("Đăng xuất", "Bạn có chắc chắn muốn đăng xuất khỏi hệ thống?"):

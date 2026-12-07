@@ -1,3 +1,4 @@
+import gc
 import tempfile
 import time
 import tkinter as tk
@@ -11,6 +12,7 @@ from services.auth_service import AuthService
 from services.file_manager import FileManager
 from services.job_crawler import JobCrawler
 from services.recruitment_mgr import RecruitmentManager
+from giaodienTkinter.account_dialogs import DoiMatKhauDialog, TaoTaiKhoanDialog
 from giaodienTkinter.custom_widgets import CandidateCard
 from giaodienTkinter.funnel_canvas import FunnelCanvas
 from giaodienTkinter.login_window import LoginWindow
@@ -36,6 +38,8 @@ class UITests(unittest.TestCase):
 
     def tearDown(self):
         self.tmp.cleanup()
+        # Don rac Tk o luong chinh, tranh bi don trong luong crawl
+        gc.collect()
 
     def test_01_khoi_tao_cua_so_dang_nhap(self):
         win = LoginWindow(self.auth, lambda u: None)
@@ -56,7 +60,8 @@ class UITests(unittest.TestCase):
         staff_win.withdraw()
         self.assertIn("Role: Staff", staff_win.lbl_statusbar.cget("text"))
         self.assertEqual(str(staff_win.tab_candidates.btn_add["state"]), "disabled")
-        self.assertEqual(str(staff_win.tab_candidates.btn_update["state"]), "disabled")
+        # Staff duoc cap nhat ho so (sang loc CV) nen nut Cap nhat van bat
+        self.assertNotEqual(str(staff_win.tab_candidates.btn_update["state"]), "disabled")
         self.assertEqual(str(staff_win.tab_candidates.btn_delete["state"]), "disabled")
         self.assertEqual(str(staff_win.btn_interview_delete["state"]), "disabled")
         staff_win.destroy()
@@ -196,6 +201,54 @@ class UITests(unittest.TestCase):
         popup_loai = win.hien_chi_tiet_pheu("Loại")
         self.assertEqual(len(popup_loai.detail_tree.get_children()), 1)
         popup_loai.destroy()
+        win.destroy()
+
+    def test_09_tao_tai_khoan_va_doi_mat_khau(self):
+        win = MainWindow(self.auth, self.manager, self.crawler, self.admin, lambda: None)
+        win.withdraw()
+        with patch("giaodienTkinter.account_dialogs.messagebox") as hop_thoai:
+            # Admin tao tai khoan nhan vien moi
+            dialog = TaoTaiKhoanDialog(win, self.auth)
+            du_lieu = {"ma": "U03", "ten": "Nhân viên Mới", "email": "moi@example.com",
+                       "sdt": "0911222333", "user": "nv_moi", "mat_khau": "matkhau123",
+                       "nhap_lai": "matkhau123"}
+            for khoa, gia_tri in du_lieu.items():
+                dialog.o_nhap[khoa].insert(0, gia_tri)
+            dialog.khi_luu()
+            self.assertTrue(hop_thoai.showinfo.called)
+
+            # Dang nhap bang tai khoan moi roi doi mat khau
+            self.auth.dang_xuat()
+            self.assertIsNotNone(self.auth.dang_nhap("nv_moi", "matkhau123"))
+            dialog_mk = DoiMatKhauDialog(win, self.auth)
+            dialog_mk.ent_cu.insert(0, "matkhau123")
+            dialog_mk.ent_moi.insert(0, "matkhaumoi456")
+            dialog_mk.ent_nhap_lai.insert(0, "matkhaumoi456")
+            dialog_mk.khi_luu()
+            self.assertFalse(hop_thoai.showerror.called)
+
+        self.auth.dang_xuat()
+        self.assertIsNone(self.auth.dang_nhap("nv_moi", "matkhau123"))
+        self.assertIsNotNone(self.auth.dang_nhap("nv_moi", "matkhaumoi456"))
+        win.destroy()
+
+    def test_10_staff_khong_tao_duoc_tai_khoan(self):
+        staff = self.auth.dang_nhap("staff", "staff123")
+        win = MainWindow(self.auth, self.manager, self.crawler, staff, lambda: None)
+        win.withdraw()
+        self.assertEqual(win.menu_system.entrycget("Tạo tài khoản", "state"), "disabled")
+        self.assertEqual(win.menu_system.entrycget("Đổi mật khẩu", "state"), "normal")
+        # Du co mo hop thoai bang cach khac, tang dich vu van chan Staff
+        with patch("giaodienTkinter.account_dialogs.messagebox") as hop_thoai:
+            dialog = TaoTaiKhoanDialog(win, self.auth)
+            du_lieu = {"ma": "U04", "ten": "Người Lạ", "email": "la@example.com",
+                       "sdt": "0911222444", "user": "nguoi_la", "mat_khau": "matkhau123",
+                       "nhap_lai": "matkhau123"}
+            for khoa, gia_tri in du_lieu.items():
+                dialog.o_nhap[khoa].insert(0, gia_tri)
+            dialog.khi_luu()
+            self.assertTrue(hop_thoai.showerror.called)
+            dialog.destroy()
         win.destroy()
 
 

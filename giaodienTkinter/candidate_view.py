@@ -25,7 +25,7 @@ class CandidateView(tk.Frame):
         self.current_user = current_user
         self.on_data_changed = on_data_changed
         self.selected_candidate_id = None
-        # Chi Admin duoc them / sua / xoa ho so; Staff xem, loc, xuat CSV va danh gia o tab Lich phong van
+        # Chi Admin duoc them / xoa ho so; Staff duoc xem, loc, cap nhat ho so (sang loc CV), xuat CSV va danh gia phong van
         self.can_edit = current_user.la_admin()
         self._tao_bo_cuc()
         self.lam_moi()
@@ -133,7 +133,7 @@ class CandidateView(tk.Frame):
         self.btn_clear.pack(side="left", padx=4)
 
         if not self.can_edit:
-            for btn in (self.btn_add, self.btn_update, self.btn_delete):
+            for btn in (self.btn_add, self.btn_delete):
                 btn.config(state="disabled")
 
     def _tao_bang(self):

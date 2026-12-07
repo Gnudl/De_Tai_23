@@ -49,6 +49,22 @@ class RecruitmentManager:
         if self.auth_service is not None and not self.auth_service.da_dang_nhap():
             raise PermissionError("Vui lòng đăng nhập.")
 
+    def _kt_chi_tieu(self, candidate):
+        """Khong cho so ung vien Dat/Offer vuot chi tieu cua vi tri."""
+        if candidate.status != Candidate.STATUS_DAT_OFFER:
+            return
+        job = self.tim_vi_tri(candidate.position_id)
+        if job is None:
+            return
+        da_offer = 0
+        for c in self.lay_ds_uv():
+            cung_vi_tri = c.position_id == candidate.position_id
+            khac_nguoi = c.person_id != candidate.person_id
+            if cung_vi_tri and khac_nguoi and c.status == Candidate.STATUS_DAT_OFFER:
+                da_offer += 1
+        if da_offer >= job.quota:
+            raise ValueError("Vị trí đã đủ chỉ tiêu tuyển dụng.")
+
     def _doc_ds(self, filename):
         rows = self.file_manager.doc_json(filename, default=[])
         if not isinstance(rows, list):
@@ -91,6 +107,7 @@ class RecruitmentManager:
         job = self.tim_vi_tri(candidate.position_id)
         if job is None or job.status != JobPosition.STATUS_DANG_TUYEN:
             raise ValueError("Vị trí ứng tuyển không tồn tại hoặc không còn tuyển.")
+        self._kt_chi_tieu(candidate)
 
         candidates = self.lay_ds_uv()
         # Kiem tra trung ID va trung CCCD
@@ -108,10 +125,12 @@ class RecruitmentManager:
         """Cap nhat thong tin ung vien da co trong he thong."""
         if not isinstance(candidate, Candidate):
             raise TypeError("Dữ liệu phải là một đối tượng Candidate.")
-        self._can_admin()
+        # Staff cung duoc cap nhat ho so (vd. sang loc CV), chi Admin moi them/xoa
+        self._can_dang_nhap()
         job = self.tim_vi_tri(candidate.position_id)
         if job is None:
             raise ValueError("Vị trí ứng tuyển không tồn tại.")
+        self._kt_chi_tieu(candidate)
 
         candidates = self.lay_ds_uv()
         if candidate.cccd:

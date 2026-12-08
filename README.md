@@ -109,6 +109,7 @@ không gọi mạng thực tế.
 Các file demo để chụp ảnh báo cáo:
 
 ```powershell
+python tests/main_model_demo.py
 python tests/main_recruitment_demo.py
 python tests/main_json_demo.py
 python tests/main_csv_demo.py

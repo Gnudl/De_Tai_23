@@ -216,3 +216,9 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Khong dua file ghi chu .md len GitHub (tru README)
+*.md
+!README.md
+# File tam cua Word/PowerPoint
+~$*
